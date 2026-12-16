@@ -2688,19 +2688,59 @@
                     ctx.font = '600 22px "Inter", sans-serif';
                     ctx.fillText('🔒 Guarda esta postal en tu galería y mantén el secreto • ¡Feliz Navidad!', W / 2, 1244);
 
-                    // 10. Descarga JPG
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+                    // 10. Guardado directo hacia la Galería de Fotos (iPhone / Samsung / Android / PC)
                     const safeUserName = UI.normalizeText(giver.name).replace(/\s+/g, '_') || 'participante';
                     const fileName = `amigo_secreto_${safeUserName}.jpg`;
 
-                    const link = document.createElement('a');
-                    link.download = fileName;
-                    link.href = dataUrl;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
+                    canvas.toBlob(async (blob) => {
+                        if (!blob) {
+                            UI.toast('No se pudo generar la imagen. Intenta nuevamente.', 'error');
+                            return;
+                        }
 
-                    UI.toast(`🎄 Postal JPG de ${giver.name} guardada.`, 'success');
+                        const file = new File([blob], fileName, {
+                            type: 'image/jpeg',
+                            lastModified: Date.now()
+                        });
+
+                        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+                        // En iPhone y Samsung/Android, navigator.share con archivos permite
+                        // pulsar "Guardar imagen" / "Guardar en Fotos" directo a la Galería.
+                        if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
+                            try {
+                                await navigator.share({
+                                    files: [file],
+                                    title: 'Mi Amigo Secreto Navideño 🎄',
+                                    text: `Postal de Amigo Secreto - ${giver.name}`
+                                });
+                                UI.toast('🎄 Selecciona "Guardar imagen" para enviarla directo a tu galería.', 'success');
+                                return;
+                            } catch (shareErr) {
+                                // Si el usuario cancela el menú compartir, no mostrar error
+                                if (shareErr && shareErr.name === 'AbortError') {
+                                    return;
+                                }
+                            }
+                        }
+
+                        // Respaldo estándar en PC o navegadores sin Web Share API de archivos
+                        const blobUrl = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.download = fileName;
+                        link.href = blobUrl;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+
+                        UI.toast(
+                            isMobile
+                                ? `🎄 Postal lista. Si no aparece en Fotos, ábrela y elige "Guardar en Fotos".`
+                                : `🎄 Postal JPG de ${giver.name} guardada.`,
+                            'success'
+                        );
+                    }, 'image/jpeg', 0.95);
                 } catch (err) {
                     console.error('Error generando JPG:', err);
                     UI.toast('No se pudo generar la imagen. Intenta nuevamente.', 'error');
