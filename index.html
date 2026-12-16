@@ -734,6 +734,10 @@
     <!-- Canvas oculto de alta resolución (1080x1350px) para exportar postales JPG -->
     <canvas id="secret-card-canvas" width="1080" height="1350" class="hidden"></canvas>
 
+    <!-- SDK de Firebase (App + Firestore) -->
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore-compat.js"></script>
+
     <!-- ============================================================== -->
     <!-- LÓGICA DE LA APLICACIÓN                                        -->
     <!-- ============================================================== -->
@@ -868,11 +872,14 @@
                 }
             },
 
-            saveState(newState) {
+            saveState(newState, syncToCloud = true) {
                 try {
                     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(newState));
                 } catch (e) {
                     console.error('Error guardando DataService:', e);
+                }
+                if (syncToCloud && typeof FirebaseMonitor !== 'undefined') {
+                    FirebaseMonitor.pushState(newState);
                 }
             },
 
@@ -976,107 +983,179 @@
 
         /**
          * ============================================================================
-         * 1B. MONITOR DE CONEXIÓN Y DIAGNÓSTICO DE FIREBASE FIRESTORE
+         * 1B. MONITOR Y SINCRONIZACIÓN EN TIEMPO REAL CON FIREBASE FIRESTORE
          * ============================================================================
-         * Pega aquí tu objeto firebaseConfig cuando lo tengas listo para activar
-         * la sincronización en la nube y cambiar la señal a "Firebase Conectado".
          */
         const FIREBASE_CONFIG = {
-            apiKey: "",
-            authDomain: "",
-            projectId: "",
-            storageBucket: "",
-            messagingSenderId: "",
-            appId: ""
+            apiKey: "AIzaSyDomo6T2tsC2W-UdaA8SAtgWPXz1tipmTc",
+            authDomain: "amigosecret0.firebaseapp.com",
+            projectId: "amigosecret0",
+            storageBucket: "amigosecret0.firebasestorage.app",
+            messagingSenderId: "114801667104",
+            appId: "1:114801667104:web:b1d7c6145b46fb6a69a045",
+            measurementId: "G-9MKN2DSR96"
         };
 
         const FirebaseMonitor = {
+            db: null,
+            docRef: null,
+            unsubscribe: null,
+            isApplyingRemote: false,
             status: {
                 connected: false,
-                code: 'CONFIG_MISSING',
-                title: 'Sin Firebase (Modo Local)',
-                reason: 'No se han ingresado las credenciales de Firebase (apiKey / projectId vacíos).',
-                solution: 'Copia tu objeto firebaseConfig desde Firebase Console → Configuración del proyecto → Tus apps (</>) y pégalo en FIREBASE_CONFIG.'
+                code: 'CONNECTING',
+                title: 'Conectando a Firebase...',
+                reason: 'Estableciendo enlace en tiempo real con Cloud Firestore (amigosecret0).',
+                solution: 'Aguarda un momento mientras se verifica la conexión con tu proyecto en la nube.'
+            },
+
+            init() {
+                try {
+                    if (typeof firebase === 'undefined') {
+                        this.setStatus({
+                            connected: false,
+                            code: 'SDK_NOT_LOADED',
+                            title: 'SDK de Firebase no cargado',
+                            reason: 'No se pudieron descargar las librerías de Firebase desde internet.',
+                            solution: 'Verifica tu conexión a internet y recarga la página.'
+                        }, false);
+                        return;
+                    }
+
+                    if (!firebase.apps.length) {
+                        firebase.initializeApp(FIREBASE_CONFIG);
+                    }
+                    this.db = firebase.firestore();
+                    this.docRef = this.db.collection('events').doc('navidad_24_dic');
+                    this.startRealtimeSync();
+                } catch (err) {
+                    this.setStatus({
+                        connected: false,
+                        code: err.code || 'INIT_ERROR',
+                        title: 'Error al inicializar Firebase',
+                        reason: err.message || 'No se pudo inicializar la aplicación de Firebase.',
+                        solution: 'Revisa la configuración de FIREBASE_CONFIG y recarga la página.'
+                    }, false);
+                }
+            },
+
+            startRealtimeSync() {
+                if (!this.docRef) return;
+                if (this.unsubscribe) {
+                    this.unsubscribe();
+                    this.unsubscribe = null;
+                }
+
+                this.unsubscribe = this.docRef.onSnapshot(
+                    (snapshot) => {
+                        this.setStatus({
+                            connected: true,
+                            code: 'FIRESTORE_ONLINE',
+                            title: `Conectado (${FIREBASE_CONFIG.projectId})`,
+                            reason: 'Sincronización en tiempo real activa con Cloud Firestore. Todos los celulares comparten el mismo sorteo.',
+                            solution: '¡Todo listo! Los giros de ruleta y cambios de participantes se sincronizan al instante en la nube.'
+                        }, false);
+
+                        if (snapshot.exists) {
+                            const remoteData = snapshot.data();
+                            if (remoteData && remoteData.eventSettings && Array.isArray(remoteData.participants)) {
+                                this.isApplyingRemote = true;
+                                DataService.saveState(remoteData, false);
+                                this.isApplyingRemote = false;
+
+                                if (App.currentMode === 'admin' && AdminController.isAuthenticated) {
+                                    AdminController.renderAdminView();
+                                } else if (App.currentMode === 'user') {
+                                    if (!RouletteController.isSpinning) {
+                                        UserController.renderUserView();
+                                    }
+                                }
+                            }
+                        } else {
+                            // Si el documento aún no existe en Firestore, subir el estado inicial
+                            const localState = DataService.getState();
+                            this.pushState(localState);
+                        }
+                    },
+                    (err) => {
+                        const code = err.code || 'FIRESTORE_ERROR';
+                        let reason = err.message || 'Error de comunicación con Firestore.';
+                        let solution = 'Revisa las reglas de seguridad de Firestore en Firebase Console.';
+
+                        if (code === 'permission-denied') {
+                            reason = 'Permisos denegados por las reglas de seguridad de Cloud Firestore.';
+                            solution = 'Ve a Firebase Console → Firestore Database → Reglas y configura: allow read, write: if true; (luego publica los cambios).';
+                        } else if (code === 'unavailable' || !navigator.onLine) {
+                            reason = 'Sin conexión a internet o servidor de Firestore temporalmente inaccesible.';
+                            solution = 'Verifica tu conexión Wi-Fi o datos móviles y presiona "Reintentar Conexión".';
+                        }
+
+                        this.setStatus({
+                            connected: false,
+                            code,
+                            title: 'Error de conexión con Firestore',
+                            reason,
+                            solution
+                        }, false);
+                    }
+                );
+            },
+
+            async pushState(stateObj) {
+                if (!this.docRef || this.isApplyingRemote) return;
+                try {
+                    const cleanPayload = JSON.parse(JSON.stringify(stateObj));
+                    await this.docRef.set(cleanPayload);
+                } catch (err) {
+                    if (err && err.code === 'permission-denied') {
+                        this.setStatus({
+                            connected: false,
+                            code: 'PERMISSION_DENIED',
+                            title: 'Sin permisos de escritura en Firestore',
+                            reason: 'Firestore bloqueó la lectura/escritura por reglas de seguridad.',
+                            solution: 'Ve a Firebase Console → Firestore Database → Reglas y pega: match /events/{eventId} { allow read, write: if true; } y haz clic en Publicar.'
+                        }, false);
+                    } else {
+                        console.warn('No se pudo sincronizar con Firestore:', err.message || err);
+                    }
+                }
             },
 
             async checkConnection(showToast = false) {
-                // 1. Verificar si hay conexión a internet en el navegador
                 if (!navigator.onLine) {
                     this.setStatus({
                         connected: false,
                         code: 'NETWORK_OFFLINE',
                         title: 'Sin conexión a Internet',
-                        reason: 'Tu dispositivo no tiene conexión a internet en este momento, por lo que no puede comunicarse con los servidores de Firebase.',
+                        reason: 'Tu dispositivo no tiene conexión a internet en este momento.',
                         solution: 'Verifica tu conexión Wi-Fi o datos móviles y haz clic en "Reintentar Conexión".'
                     }, showToast);
                     return;
                 }
 
-                // 2. Verificar si las credenciales FIREBASE_CONFIG fueron completadas
-                const hasConfig = Boolean(
-                    FIREBASE_CONFIG &&
-                    FIREBASE_CONFIG.apiKey &&
-                    FIREBASE_CONFIG.projectId &&
-                    !FIREBASE_CONFIG.apiKey.includes('TU_API_KEY')
-                );
-
-                if (!hasConfig) {
-                    this.setStatus({
-                        connected: false,
-                        code: 'CONFIG_MISSING',
-                        title: 'Firebase no configurado',
-                        reason: 'La app está funcionando en modo local porque FIREBASE_CONFIG aún no tiene tus credenciales (apiKey y projectId). Los participantes no verán cambios entre distintos celulares.',
-                        solution: '1) Abre Firebase Console → Configuración del proyecto → Tus apps (</>). 2) Copia tu firebaseConfig y pégalo en el código. 3) Asegúrate de tener Cloud Firestore creado.'
-                    }, showToast);
+                if (!this.docRef) {
+                    this.init();
                     return;
                 }
 
-                // 3. Probar comunicación real con el endpoint REST de Cloud Firestore del proyecto
                 try {
-                    const testUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_CONFIG.projectId)}/databases/(default)/documents/events/navidad_24_dic?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
-                    const response = await fetch(testUrl, { method: 'GET' });
-
-                    if (response.ok || response.status === 404) {
-                        // 200 (documento existe) o 404 (Firestore activo pero documento aún no creado)
-                        this.setStatus({
-                            connected: true,
-                            code: 'FIRESTORE_ONLINE',
-                            title: `Conectado (${FIREBASE_CONFIG.projectId})`,
-                            reason: 'Conexión verificada correctamente con Cloud Firestore. Tu proyecto responde en línea.',
-                            solution: '¡Todo listo! Tu proyecto de Firebase está activo y en línea.'
-                        }, showToast);
-                    } else if (response.status === 403) {
-                        this.setStatus({
-                            connected: false,
-                            code: 'PERMISSION_DENIED (403)',
-                            title: 'Permisos de Firestore bloqueados',
-                            reason: 'Firebase rechazó la conexión (Error 403). Esto ocurre cuando las reglas de seguridad de Firestore están en modo producción cerrado o venció el modo de prueba.',
-                            solution: 'Ve a Firebase Console → Firestore Database → Reglas y permite lectura/escritura temporalmente para el sorteo (allow read, write: if true;).'
-                        }, showToast);
-                    } else if (response.status === 400) {
-                        this.setStatus({
-                            connected: false,
-                            code: 'INVALID_API_KEY (400)',
-                            title: 'Credenciales de Firebase inválidas',
-                            reason: 'Firebase devolvió Error 400. El apiKey o el projectId ingresados en FIREBASE_CONFIG no coinciden o tienen un error de escritura.',
-                            solution: 'Revisa que hayas copiado exactamente el apiKey y projectId desde la configuración de tu proyecto en Firebase.'
-                        }, showToast);
-                    } else {
-                        this.setStatus({
-                            connected: false,
-                            code: `HTTP_${response.status}`,
-                            title: 'Error al conectar con Firestore',
-                            reason: `El servidor de Firebase respondió con código HTTP ${response.status}. Es posible que Cloud Firestore aún no esté inicializado en este proyecto.`,
-                            solution: 'Entra a Firebase Console → Compilación → Firestore Database y haz clic en "Crear base de datos".'
-                        }, showToast);
-                    }
+                    await this.docRef.get({ source: 'server' });
+                    this.setStatus({
+                        connected: true,
+                        code: 'FIRESTORE_ONLINE',
+                        title: `Conectado (${FIREBASE_CONFIG.projectId})`,
+                        reason: 'Conexión verificada correctamente con Cloud Firestore. Tu proyecto responde en línea.',
+                        solution: '¡Todo listo! Tu proyecto de Firebase está activo y sincronizado en tiempo real.'
+                    }, showToast);
+                    this.startRealtimeSync();
                 } catch (err) {
+                    const code = err.code || 'CONNECTION_ERROR';
                     this.setStatus({
                         connected: false,
-                        code: 'FETCH_NETWORK_ERROR',
-                        title: 'Fallo de red hacia Firebase',
-                        reason: `No se pudo alcanzar firestore.googleapis.com (${err.message || 'Error de red o bloqueo CORS/Firewall'}).`,
-                        solution: 'Revisa tu conexión a internet o verifica que ninguna extensión/red esté bloqueando googleapis.com.'
+                        code,
+                        title: 'No se pudo conectar con Firestore',
+                        reason: err.message || 'Verifica que Cloud Firestore esté creado y en modo de prueba.',
+                        solution: 'Entra a Firebase Console → Compilación → Firestore Database y asegúrate de tener la base de datos creada con reglas abiertas.'
                     }, showToast);
                 }
             },
@@ -2223,7 +2302,7 @@
 
             init() {
                 SnowFX.init();
-                FirebaseMonitor.checkConnection(false);
+                FirebaseMonitor.init();
                 window.addEventListener('online', () => FirebaseMonitor.checkConnection(true));
                 window.addEventListener('offline', () => FirebaseMonitor.checkConnection(true));
                 this.switchMode('user');
