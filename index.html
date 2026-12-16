@@ -498,11 +498,6 @@
                                     <i data-lucide="user-plus" class="w-5 h-5 text-emerald-400"></i>
                                     <span>Agregar Participante</span>
                                 </h3>
-                                <button type="button" onclick="AdminController.loadSampleData()"
-                                    class="text-xs px-3 py-1.5 rounded-lg bg-emerald-900/65 hover:bg-emerald-800/80 text-emerald-200 border border-emerald-600/40 transition flex items-center gap-1.5 cursor-pointer">
-                                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
-                                    <span>Cargar grupo navideño (8)</span>
-                                </button>
                             </div>
 
                             <form onsubmit="AdminController.addParticipant(event)" class="space-y-3">
@@ -825,16 +820,7 @@
             DEVICE_LOCK_KEY: 'lockedParticipantId',
 
             getSampleParticipants() {
-                return [
-                    { id: 'p1', name: 'Sofía Martínez', hasSpun: false, assignedToId: null, spunAt: null },
-                    { id: 'p2', name: 'Carlos Mendoza', hasSpun: false, assignedToId: null, spunAt: null },
-                    { id: 'p3', name: 'Valeria Rojas', hasSpun: false, assignedToId: null, spunAt: null },
-                    { id: 'p4', name: 'Diego Herrera', hasSpun: false, assignedToId: null, spunAt: null },
-                    { id: 'p5', name: 'Camila Torres', hasSpun: false, assignedToId: null, spunAt: null },
-                    { id: 'p6', name: 'Mateo Silva', hasSpun: false, assignedToId: null, spunAt: null },
-                    { id: 'p7', name: 'Lucía Navarro', hasSpun: false, assignedToId: null, spunAt: null },
-                    { id: 'p8', name: 'Andrés Morales', hasSpun: false, assignedToId: null, spunAt: null }
-                ];
+                return [];
             },
 
             getDefaultState() {
@@ -843,11 +829,12 @@
                     eventSettings: {
                         title: 'Intercambio Navideño 24 de Diciembre',
                         date: '24 de Diciembre',
-                        budget: '$25.00',
+                        budget: 'Cargando...',
                         rules: '¡El regalo es libre respetando el presupuesto sugerido y debe venir envuelto con espíritu navideño! Mantén el secreto hasta Nochebuena.',
                         adminPin: '1996'
                     },
-                    participants: this.getSampleParticipants().slice(0, 4)
+                    participants: [],
+                    updatedAt: 0
                 };
             },
 
@@ -855,15 +842,15 @@
                 try {
                     const raw = localStorage.getItem(this.STORAGE_KEY);
                     if (!raw) {
-                        const initial = this.getDefaultState();
-                        this.saveState(initial, false);
-                        return initial;
+                        return this.getDefaultState();
                     }
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed.participants)) {
                         parsed.participants.forEach(p => {
                             p.hasSpun = Boolean(p.hasSpun || p.assignedToId);
                         });
+                    } else {
+                        parsed.participants = [];
                     }
                     return parsed;
                 } catch (e) {
@@ -877,15 +864,7 @@
                     const raw = localStorage.getItem(this.STORAGE_KEY);
                     if (!raw) return false;
                     const parsed = JSON.parse(raw);
-                    const def = this.getDefaultState();
-                    const isDefaultTitle = parsed?.eventSettings?.title === def.eventSettings.title;
-                    const isDefaultBudget = parsed?.eventSettings?.budget === def.eventSettings.budget;
-                    const isDefaultPin = parsed?.eventSettings?.adminPin === def.eventSettings.adminPin;
-                    const isDefaultParticipants =
-                        Array.isArray(parsed?.participants) &&
-                        parsed.participants.length === def.participants.length &&
-                        parsed.participants.every((p, idx) => p.id === def.participants[idx]?.id && !p.hasSpun);
-                    return !(isDefaultTitle && isDefaultBudget && isDefaultPin && isDefaultParticipants);
+                    return Number(parsed?.updatedAt || 0) > 0;
                 } catch (_) {
                     return false;
                 }
@@ -1092,17 +1071,22 @@
                                 const localState = DataService.getState();
                                 const remoteUpdated = Number(remoteData.updatedAt || 0);
                                 const localUpdated = Math.max(Number(localState.updatedAt || 0), this.lastPushedAt);
+                                const hasLocalCache = DataService.hasLocalUserData();
 
-                                // Ignorar snapshots antiguos o iguales a lo que este dispositivo acaba de guardar
-                                if (remoteUpdated > 0 && remoteUpdated <= localUpdated) {
-                                    return;
-                                }
-
-                                // Si los datos locales tienen cambios más recientes que la nube, subirlos sin sobrescribir
-                                if (DataService.hasLocalUserData() && localUpdated > remoteUpdated) {
+                                // Si el caché fue borrado (localUpdated === 0), siempre prevalece la base de datos de Firebase
+                                if (hasLocalCache && remoteUpdated > 0 && remoteUpdated < localUpdated) {
                                     this.pushState(localState);
                                     return;
                                 }
+
+                                if (hasLocalCache && remoteUpdated > 0 && remoteUpdated === localUpdated) {
+                                    return;
+                                }
+
+                                // Normalizar estado de participantes recibidos desde Firebase
+                                remoteData.participants.forEach(p => {
+                                    p.hasSpun = Boolean(p.hasSpun || p.assignedToId);
+                                });
 
                                 this.isApplyingRemote = true;
                                 try {
@@ -1119,9 +1103,11 @@
                                 }
                             }
                         } else {
-                            // Si el documento aún no existe en Firestore, subir los datos actuales una sola vez
-                            const localState = DataService.getState();
-                            this.pushState(localState);
+                            // Solo crear el documento inicial en Firestore si aún no existe en la nube
+                            const initialState = DataService.getDefaultState();
+                            initialState.eventSettings.budget = '$25.00';
+                            initialState.updatedAt = Date.now();
+                            this.pushState(initialState);
                         }
                     },
                     (err) => {
@@ -2180,19 +2166,7 @@
             },
 
             async loadSampleData() {
-                const ok = await UI.confirm(
-                    'Cargar grupo navideño de 8 participantes',
-                    'Se cargará un grupo de 8 participantes de ejemplo (reiniciando el sorteo actual y liberando la sesión).'
-                );
-                if (!ok) return;
-
-                const state = DataService.getState();
-                state.participants = DataService.getSampleParticipants();
-                this.revealedRowIds.clear();
-                DataService.setLockedParticipantId(null);
-                DataService.saveState(state);
-                UI.toast('Grupo navideño de 8 participantes cargado con éxito', 'success');
-                this.renderAdminView();
+                UI.toast('La carga de participantes de ejemplo está deshabilitada.', 'info');
             },
 
             openFirebaseModal() {
@@ -2236,10 +2210,16 @@
 
                 const state = DataService.getState();
 
-                document.getElementById('cfg-title').value = state.eventSettings.title;
-                document.getElementById('cfg-budget').value = state.eventSettings.budget;
-                document.getElementById('cfg-date').value = state.eventSettings.date;
-                document.getElementById('cfg-rules').value = state.eventSettings.rules;
+                // Asegurar que el presupuesto y datos del evento provengan de la base de datos
+                const dbBudget = (state.eventSettings && state.eventSettings.budget) ? state.eventSettings.budget : '$25.00';
+                const dbTitle = (state.eventSettings && state.eventSettings.title) ? state.eventSettings.title : 'Intercambio Navideño 24 de Diciembre';
+                const dbDate = (state.eventSettings && state.eventSettings.date) ? state.eventSettings.date : '24 de Diciembre';
+                const dbRules = (state.eventSettings && state.eventSettings.rules) ? state.eventSettings.rules : '';
+
+                document.getElementById('cfg-title').value = dbTitle;
+                document.getElementById('cfg-budget').value = dbBudget === 'Cargando...' ? '$25.00' : dbBudget;
+                document.getElementById('cfg-date').value = dbDate;
+                document.getElementById('cfg-rules').value = dbRules;
                 document.getElementById('cfg-pin').value = state.eventSettings.adminPin;
 
                 const total = state.participants.length;
@@ -2259,7 +2239,7 @@
                 if (total === 0) {
                     listContainer.innerHTML = `
                         <div class="text-center py-8 text-emerald-200/60 text-sm border border-dashed border-emerald-800/70 rounded-2xl">
-                            Aún no hay participantes registrados. Agrega personas arriba o carga el grupo de 8 participantes.
+                            Aún no hay participantes registrados en la base de datos. Agrega personas en el formulario superior.
                         </div>`;
                 } else {
                     listContainer.innerHTML = state.participants.map(p => {
@@ -2483,6 +2463,9 @@
                 try {
                     const state = DataService.getState();
                     const settings = settingsObj || state.eventSettings;
+                    const exactBudget = (settings && settings.budget && settings.budget !== 'Cargando...')
+                        ? settings.budget
+                        : (state.eventSettings.budget || '$25.00');
                     let giver = participantObj;
                     let receiver = assignedFriendObj;
 
@@ -2640,7 +2623,7 @@
 
                     ctx.fillStyle = '#FBBF24';
                     ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
-                    ctx.fillText(`🎁 REGALO LIBRE • PRESUPUESTO SUGERIDO: ${settings.budget}`, W / 2, 886);
+                    ctx.fillText(`🎁 REGALO LIBRE • PRESUPUESTO SUGERIDO: ${exactBudget}`, W / 2, 886);
 
                     ctx.fillStyle = '#F1F5F9';
                     ctx.font = '500 26px "Inter", sans-serif';
@@ -2667,7 +2650,7 @@
                     ctx.fillText('PRESUPUESTO', 106 + colW / 2, 1112);
                     ctx.fillStyle = '#FBBF24';
                     ctx.font = '800 34px "Plus Jakarta Sans", sans-serif';
-                    ctx.fillText(settings.budget, 106 + colW / 2, 1158);
+                    ctx.fillText(exactBudget, 106 + colW / 2, 1158);
 
                     const col2X = 106 + colW + 24;
                     this.drawRoundedRect(ctx, col2X, 1068, colW, 115, 24);
