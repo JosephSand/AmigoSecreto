@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amigo Secreto Navideño 🎄 | 24 de Diciembre</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti para celebración navideña -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        xmas: {
+                            pine: '#071711',
+                            evergreen: '#0b2219',
+                            crimson: '#b91c1c',
+                            red: '#dc2626',
+                            gold: '#fbbf24',
+                            amber: '#f59e0b',
+                            snow: '#f8fafc'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 3.2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #071711;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(185, 28, 28, 0.24) 0px, transparent 52%),
+                radial-gradient(at 100% 0%, rgba(251, 191, 36, 0.16) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.15) 0px, transparent 55%);
+            min-height: 100vh;
+            color: #F8FAFC;
+        }
+        .glass-panel {
+            background: rgba(11, 34, 25, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(251, 191, 36, 0.18);
+        }
+        .roulette-shadow {
+            box-shadow: 0 0 48px rgba(251, 191, 36, 0.28), 0 0 28px rgba(185, 28, 28, 0.28), inset 0 0 24px rgba(0, 0, 0, 0.65);
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #071711; }
+        ::-webkit-scrollbar-thumb { background: #1f4d3a; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2d6a50; }
+    </style>
+</head>
+<body class="antialiased selection:bg-red-600 selection:text-white flex flex-col relative overflow-x-hidden">
+
+    <!-- Canvas de Nieve Animada en Segundo Plano -->
+    <canvas id="snow-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Barra de Navegación Superior Responsiva -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-amber-400/20 w-full overflow-hidden">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 min-w-0">
+            <!-- Logo / Título -->
+            <div class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer" onclick="App.switchMode('user')">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-red-600 via-amber-500 to-emerald-700 flex items-center justify-center shadow-lg shadow-red-600/25 border border-amber-300/30">
+                    <i data-lucide="trees" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
+                </div>
+                <div class="min-w-0 flex items-center gap-2">
+                    <span class="font-display font-bold text-sm sm:text-lg tracking-tight bg-gradient-to-r from-white via-amber-100 to-amber-300 bg-clip-text text-transparent truncate">
+                        Amigo Secreto
+                    </span>
+                    <span id="header-event-badge" class="hidden md:inline-block shrink-0 text-xs px-2.5 py-0.5 rounded-full bg-red-950/85 text-amber-300 border border-amber-400/30 font-medium truncate max-w-[170px]">
+                        🎄 24 de Diciembre
+                    </span>
+                </div>
+            </div>
+
+            <!-- Botones de Música/Mute y Pestañas de Acceso -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="music-toggle-btn" onclick="ChristmasAudio.toggleMute()" title="Silenciar o activar música navideña"
+                    class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-emerald-950/90 hover:bg-emerald-900 text-amber-200 border border-amber-400/25 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
+                    <i id="music-icon" data-lucide="volume-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-300"></i>
+                    <span id="music-label" class="hidden sm:inline">Música</span>
+                </button>
+
+                <button id="nav-user-btn" onclick="App.switchMode('user')"
+                    class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-red-600 text-white shadow-md shadow-red-600/25 cursor-pointer whitespace-nowrap shrink-0">
+                    <i data-lucide="gift" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                    <span>Participante</span>
+                </button>
+
+                <button id="nav-admin-btn" onclick="App.switchMode('admin')"
+                    class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-emerald-950/90 hover:bg-emerald-900 text-slate-200 border border-amber-400/20 cursor-pointer whitespace-nowrap shrink-0">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400"></i>
+                    <span>Admin</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+        <!-- ============================================================== -->
+        <!-- VISTA 1: ACCESO PARTICIPANTE (LOGIN + RULETA + TARJETA SELLADA)-->
+        <!-- ============================================================== -->
+        <section id="view-user" class="space-y-6">
+            
+            <!-- Banner de Información del Evento Navideño -->
+            <div id="event-info-banner" class="glass-panel rounded-2xl p-4 sm:p-5 border border-amber-400/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative overflow-hidden">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-amber-300 bg-red-900/65 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
+                            <i data-lucide="snowflake" class="w-3.5 h-3.5"></i> Especial Navidad
+                        </span>
+                        <span id="banner-date" class="text-xs text-amber-200 font-semibold flex items-center gap-1 bg-emerald-950/85 px-2.5 py-0.5 rounded-full border border-emerald-700/40">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-400"></i> 24 de Diciembre
+                        </span>
+                    </div>
+                    <h1 id="banner-title" class="font-display text-xl sm:text-2xl font-bold text-white">Intercambio Navideño 24 de Diciembre</h1>
+                    <p id="banner-rules" class="text-sm text-emerald-100/85">¡Prepara tu mejor regalo navideño y mantén el secreto hasta la noche del 24 de diciembre!</p>
+                </div>
+                <div class="flex items-center gap-3 bg-[#071711]/90 px-4 py-3 rounded-xl border border-amber-400/25 shrink-0 w-full sm:w-auto justify-between sm:justify-start">
+                    <div class="text-xs text-emerald-200/70">Presupuesto sugerido</div>
+                    <div id="banner-budget" class="font-display font-bold text-lg text-amber-400">$25.00</div>
+                </div>
+            </div>
+
+            <!-- SUB-VISTA 1A: IDENTIFICACIÓN DEL PARTICIPANTE -->
+            <div id="user-login-box" class="max-w-md mx-auto glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl border border-amber-400/25">
+                <div class="text-center space-y-2 mb-6">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-600/30 to-amber-500/20 border border-amber-400/40 flex items-center justify-center mx-auto text-amber-300 mb-3 shadow-inner">
+                        <i data-lucide="gift" class="w-7 h-7"></i>
+                    </div>
+                    <h2 class="font-display text-2xl font-bold text-white">¡Feliz Navidad! Identifícate</h2>
+                    <p class="text-sm text-emerald-100/75">
+                        Ingresa tu <strong class="text-amber-300">Nombre y Apellido</strong> tal como te registró el organizador para entrar al sorteo navideño.
+                    </p>
+                </div>
+
+                <form id="user-login-form" onsubmit="UserController.handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="participant-name-input" class="block text-xs font-medium text-amber-200/85 uppercase tracking-wider mb-1.5">
+                            Tu Nombre y Apellido
+                        </label>
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-amber-400/75 absolute left-3.5 top-3.5"></i>
+                            <input type="text" id="participant-name-input" required autocomplete="off"
+                                placeholder="Ej. Sofía Martínez"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl bg-[#071711]/90 border border-emerald-700/60 text-white placeholder-emerald-500/60 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition">
+                        </div>
+                    </div>
+
+                    <!-- Mensaje de error si no está en la lista -->
+                    <div id="user-login-error" class="hidden p-3.5 rounded-xl bg-red-950/85 border border-red-500/45 text-red-200 text-sm flex items-start gap-2.5">
+                        <i data-lucide="alert-circle" class="w-5 h-5 text-red-400 shrink-0 mt-0.5"></i>
+                        <span id="user-login-error-text">No encontramos tu nombre y apellido en la lista. Pide al Administrador que te registre primero.</span>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:brightness-110 text-white font-bold shadow-lg shadow-red-600/30 transition transform active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Entrar al Sorteo Navideño</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <!-- Aviso de bloqueo anti-trampas -->
+                <div class="mt-6 pt-5 border-t border-emerald-800/60 flex items-start gap-2.5 text-xs text-emerald-100/75">
+                    <i data-lucide="lock" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                    <p>
+                        <strong>Bloqueo de Dispositivo:</strong> Una vez que ingreses, tu sesión quedará sellada en este navegador. Solo un Administrador con PIN puede cambiar de usuario.
+                    </p>
+                </div>
+            </div>
+
+            <!-- SUB-VISTA 1B: SESIÓN ACTIVA (RULETA O TARJETA SELLADA) -->
+            <div id="user-session-box" class="hidden space-y-6">
+                
+                <!-- Barra Superior de Sesión Bloqueada -->
+                <div class="glass-panel rounded-2xl p-4 border border-amber-400/25 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-red-600 to-amber-400 flex items-center justify-center font-display font-bold text-slate-950 text-base shadow">
+                            <span id="active-user-initials">SM</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-amber-300 font-medium flex items-center gap-1">
+                                    <i data-lucide="lock" class="w-3 h-3"></i> Sesión Bloqueada en este Dispositivo
+                                </span>
+                            </div>
+                            <h3 id="active-user-name" class="font-display font-bold text-white text-lg leading-tight">Sofía Martínez</h3>
+                        </div>
+                    </div>
+
+                    <button onclick="App.openUnlockModal()"
+                        class="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-[#071711]/90 hover:bg-emerald-950 text-emerald-100 hover:text-white border border-amber-400/25 text-xs font-medium transition flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span>Cambiar usuario (Solo Admin)</span>
+                    </button>
+                </div>
+
+                <!-- ESTADO A: RULETA NAVIDEÑA (SOLO SI AÚN NO HA GIRADO) -->
+                <div id="wheel-stage" class="glass-panel rounded-3xl p-6 sm:p-10 text-center border border-amber-400/25 relative overflow-hidden">
+                    <div class="max-w-lg mx-auto space-y-2 mb-6">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-300 bg-red-900/55 border border-amber-400/30 px-3 py-1 rounded-full">
+                            🎄 Sorteo del 24 de Diciembre 🎄
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white pt-1">
+                            ¡Gira la Ruleta Navideña!
+                        </h2>
+                        <p class="text-sm sm:text-base text-emerald-100/80">
+                            Todos los participantes están en la ruleta. Tienes <strong class="text-amber-300">un único intento</strong> y tu resultado quedará sellado al instante.
+                        </p>
+                    </div>
+
+                    <!-- Contenedor Responsivo de la Ruleta Canvas -->
+                    <div class="relative max-w-[340px] sm:max-w-[410px] mx-auto my-6 aspect-square flex items-center justify-center">
+                        <!-- Puntero superior fijo estilo adorno dorado -->
+                        <div class="absolute -top-4 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_6px_12px_rgba(0,0,0,0.9)]">
+                            <svg width="42" height="48" viewBox="0 0 40 46" fill="none">
+                                <path d="M20 46L3 14C3 6.26801 10.6112 0 20 0C29.3888 0 37 6.26801 37 14L20 46Z" fill="#FBBF24" stroke="#78350F" stroke-width="1.5"/>
+                                <circle cx="20" cy="14" r="6" fill="#B91C1C"/>
+                                <circle cx="20" cy="14" r="2.2" fill="#FEF3C7"/>
+                            </svg>
+                        </div>
+
+                        <!-- Canvas de la Ruleta -->
+                        <canvas id="roulette-canvas" class="w-full h-full rounded-full roulette-shadow border-4 border-amber-400/80"></canvas>
+
+                        <!-- Botón Central Decorativo Navideño -->
+                        <button id="spin-btn-center" onclick="RouletteController.spin()"
+                            class="absolute z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-red-700 via-red-800 to-[#071711] border-4 border-amber-400 shadow-2xl flex flex-col items-center justify-center text-white hover:scale-105 active:scale-95 transition cursor-pointer group">
+                            <span class="font-display font-extrabold text-xs sm:text-sm tracking-wider text-amber-300 group-hover:text-white">GIRAR</span>
+                            <i data-lucide="snowflake" class="w-4 h-4 text-amber-200 mt-0.5"></i>
+                        </button>
+                    </div>
+
+                    <div class="mt-6">
+                        <button id="spin-btn-main" onclick="RouletteController.spin()"
+                            class="px-8 py-4 rounded-2xl bg-gradient-to-r from-red-600 via-amber-500 to-emerald-600 hover:brightness-110 text-white font-display font-bold text-lg shadow-xl shadow-red-600/25 border border-amber-300/30 transition transform active:scale-95 inline-flex items-center gap-2.5 cursor-pointer">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            <span>Girar Ruleta</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ESTADO B: TARJETA DE ASIGNACIÓN SELLADA (BLOQUEADA PERMANENTEMENTE) -->
+                <div id="result-stage" class="hidden max-w-xl mx-auto">
+                    <div class="glass-panel rounded-3xl p-6 sm:p-10 border-2 border-amber-400/55 shadow-2xl shadow-amber-500/15 text-center relative overflow-hidden">
+                        <!-- Cinta superior navideña -->
+                        <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-red-600 via-amber-400 to-emerald-500"></div>
+
+                        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-950/95 border border-amber-400/45 text-amber-300 text-xs font-semibold uppercase tracking-wider mb-4">
+                            <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400"></i> Sorteo completado y bloqueado
+                        </div>
+
+                        <p class="text-emerald-100/85 text-sm sm:text-base">🎄 Tu Amigo Secreto para el 24 de Diciembre es:</p>
+
+                        <!-- Nombre Revelado -->
+                        <div class="my-5 p-6 rounded-2xl bg-gradient-to-br from-[#071711] via-emerald-950/85 to-red-950/55 border border-amber-400/45 animate-float shadow-inner">
+                            <div class="w-14 h-14 rounded-2xl bg-red-600/25 border border-amber-400/50 flex items-center justify-center mx-auto mb-3 text-amber-300">
+                                <i data-lucide="gift" class="w-8 h-8"></i>
+                            </div>
+                            <h2 id="assigned-friend-name" class="font-display text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-amber-200 via-amber-400 to-red-200 bg-clip-text text-transparent">
+                                Carlos Mendoza
+                            </h2>
+                        </div>
+
+                        <!-- Aviso de bloqueo definitivo -->
+                        <div class="mb-5 p-3.5 rounded-2xl bg-red-950/55 border border-amber-400/30 text-amber-100 text-xs sm:text-sm flex items-start gap-2.5 text-left">
+                            <i data-lucide="shield-check" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
+                            <span>
+                                <strong>Asignación definitiva:</strong> Tu amigo secreto ya quedó sellado permanentemente. No es posible cambiarlo ni regresar a la ruleta.
+                            </span>
+                        </div>
+
+                        <!-- Regla de Regalo Libre y Presupuesto -->
+                        <div class="mb-5 p-4 rounded-2xl bg-[#071711]/90 border border-amber-400/30 text-left flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center shrink-0 text-amber-300 mt-0.5">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-0.5">
+                                    Regalo Libre • Presupuesto Sugerido: <span id="result-budget-inline" class="text-white">$25.00</span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-emerald-100/85">
+                                    Elige libremente el detalle navideño que más te guste para sorprender a tu amigo secreto, respetando el presupuesto sugerido por el organizador.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Recordatorio de Presupuesto y Fecha -->
+                        <div class="grid grid-cols-2 gap-3 text-left text-xs bg-[#071711]/85 p-4 rounded-2xl border border-amber-400/20">
+                            <div>
+                                <span class="text-emerald-200/65 block">Presupuesto sugerido:</span>
+                                <span id="result-budget" class="text-amber-400 font-bold text-sm">$25.00</span>
+                            </div>
+                            <div>
+                                <span class="text-emerald-200/65 block">Fecha de entrega:</span>
+                                <span id="result-date" class="text-white font-semibold text-sm">24 de Diciembre</span>
+                            </div>
+                        </div>
+
+                        <!-- Botón destacado para guardar postal JPG en la galería -->
+                        <div class="mt-6">
+                            <button type="button" onclick="SecretCardGenerator.downloadJPG()"
+                                class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-red-600 hover:brightness-110 text-slate-950 font-display font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/25 transition transform active:scale-[0.98] flex items-center justify-center gap-2.5 cursor-pointer">
+                                <i data-lucide="download" class="w-5 h-5 stroke-[2.5]"></i>
+                                <span>Guardar Amigo Secreto</span>
+                            </button>
+                            <p class="mt-2 text-[11px] text-emerald-200/75">
+                                Descarga tu tarjeta postal navideña en formato JPG directamente en tu galería.
+                            </p>
+                        </div>
+
+                        <p class="mt-4 text-xs text-emerald-300/65 flex items-center justify-center gap-1.5">
+                            <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                            ¡Jo, jo, jo! Mantén el secreto hasta Nochebuena.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VISTA 2: ACCESO ADMINISTRADOR (PIN + GESTIÓN + RESPALDOS JPG)  -->
+        <!-- ============================================================== -->
+        <section id="view-admin" class="hidden space-y-6">
+
+            <!-- SUB-VISTA 2A: LOGIN ADMIN CON PIN -->
+            <div id="admin-login-box" class="max-w-md mx-auto glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl border border-amber-400/25">
+                <div class="text-center space-y-2 mb-6">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center mx-auto text-amber-300 mb-3">
+                        <i data-lucide="shield" class="w-7 h-7"></i>
+                    </div>
+                    <h2 class="font-display text-2xl font-bold text-white">Panel de Administración</h2>
+                    <p class="text-sm text-emerald-100/75">
+                        Ingresa el PIN de organizador para administrar participantes, reglas y descargar tarjetas de respaldo.
+                    </p>
+                </div>
+
+                <form onsubmit="AdminController.handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-amber-200/85 uppercase tracking-wider mb-1.5">
+                            PIN de Seguridad
+                        </label>
+                        <input type="password" id="admin-pin-input" maxlength="8" required inputmode="numeric"
+                            placeholder="••••"
+                            class="w-full px-4 py-3.5 rounded-xl bg-[#071711] border border-emerald-700/60 text-center font-display text-2xl tracking-[0.5em] text-white focus:outline-none focus:border-amber-400 transition">
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-110 text-slate-950 font-bold shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="unlock" class="w-4 h-4"></i>
+                        <span>Acceder como Admin</span>
+                    </button>
+                </form>
+
+                <div class="mt-5 text-center">
+                    <span class="inline-block text-xs text-emerald-200/75 bg-[#071711]/90 px-3 py-1.5 rounded-lg border border-emerald-800/70">
+                        Acceso exclusivo para el organizador del evento
+                    </span>
+                </div>
+            </div>
+
+            <!-- SUB-VISTA 2B: DASHBOARD COMPLETO DE ADMIN -->
+            <div id="admin-dashboard-box" class="hidden space-y-6">
+                
+                <!-- Cabecera Admin -->
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-amber-400/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-900/75 text-amber-300 border border-amber-400/30">
+                                🎅 Modo Organizador
+                            </span>
+                            <span class="text-xs text-emerald-300 flex items-center gap-1">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> DataService (Listo para Firestore)
+                            </span>
+                        </div>
+                        <h2 class="font-display text-xl sm:text-2xl font-bold text-white mt-1">Gestión del Intercambio Navideño</h2>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <button onclick="AdminController.openFirebaseModal()"
+                            class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-emerald-900/65 hover:bg-emerald-800/75 text-amber-200 border border-amber-400/30 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="database" class="w-4 h-4 text-amber-400"></i>
+                            <span>Exportar JSON / Firestore</span>
+                        </button>
+                        <button onclick="AdminController.logout()"
+                            class="px-3.5 py-2 rounded-xl bg-[#071711] hover:bg-red-950/75 text-slate-200 text-xs font-medium border border-emerald-800/70 transition flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            <span>Salir Admin</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid Principal: Configuración + Participantes -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Columna Izquierda (5 cols): Configuración del Evento -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="glass-panel rounded-2xl p-5 sm:p-6 border border-amber-400/20">
+                            <h3 class="font-display font-bold text-lg text-white flex items-center gap-2 mb-4">
+                                <i data-lucide="settings" class="w-5 h-5 text-amber-400"></i>
+                                <span>Configuración del Evento</span>
+                            </h3>
+                            <form onsubmit="AdminController.saveSettings(event)" class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs text-emerald-200/80 mb-1">Título del Evento</label>
+                                    <input type="text" id="cfg-title" required
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#071711] border border-emerald-700/60 text-sm text-white focus:border-amber-400 focus:outline-none">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-emerald-200/80 mb-1">Presupuesto Sugerido</label>
+                                        <input type="text" id="cfg-budget" required placeholder="$25.00"
+                                            class="w-full px-3.5 py-2.5 rounded-xl bg-[#071711] border border-emerald-700/60 text-sm text-white focus:border-amber-400 focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-emerald-200/80 mb-1">Fecha del Intercambio</label>
+                                        <input type="text" id="cfg-date" required placeholder="24 de Diciembre"
+                                            class="w-full px-3.5 py-2.5 rounded-xl bg-[#071711] border border-emerald-700/60 text-sm text-white focus:border-amber-400 focus:outline-none">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-emerald-200/80 mb-1">Reglas para el Grupo</label>
+                                    <textarea id="cfg-rules" rows="2"
+                                        class="w-full px-3.5 py-2 rounded-xl bg-[#071711] border border-emerald-700/60 text-sm text-white focus:border-amber-400 focus:outline-none"></textarea>
+                                </div>
+                                <div class="pt-2 border-t border-emerald-800/60">
+                                    <label class="block text-xs text-emerald-200/80 mb-1">PIN de Administrador (4-8 dígitos)</label>
+                                    <input type="text" id="cfg-pin" required minlength="4" maxlength="8"
+                                        class="w-full px-3.5 py-2 rounded-xl bg-[#071711] border border-emerald-700/60 text-sm font-mono text-amber-300 focus:border-amber-400 focus:outline-none">
+                                </div>
+                                <button type="submit"
+                                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-110 text-slate-950 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                                    <i data-lucide="save" class="w-4 h-4"></i>
+                                    <span>Guardar Configuración</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha (7 cols): Agregar y Supervisar Participantes -->
+                    <div class="lg:col-span-7 space-y-6">
+                        
+                        <!-- Formulario Agregar Participante -->
+                        <div class="glass-panel rounded-2xl p-5 sm:p-6 border border-amber-400/20">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                                    <i data-lucide="user-plus" class="w-5 h-5 text-emerald-400"></i>
+                                    <span>Agregar Participante</span>
+                                </h3>
+                                <button type="button" onclick="AdminController.loadSampleData()"
+                                    class="text-xs px-3 py-1.5 rounded-lg bg-emerald-900/65 hover:bg-emerald-800/80 text-emerald-200 border border-emerald-600/40 transition flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+                                    <span>Cargar grupo navideño (8)</span>
+                                </button>
+                            </div>
+
+                            <form onsubmit="AdminController.addParticipant(event)" class="space-y-3">
+                                <div>
+                                    <label class="block text-xs text-emerald-200/80 mb-1">Nombre y Apellido *</label>
+                                    <input type="text" id="new-part-name" required placeholder="Ej. Carlos Mendoza"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#071711] border border-emerald-700/60 text-sm text-white focus:border-amber-400 focus:outline-none">
+                                </div>
+                                <button type="submit"
+                                    class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-md shadow-red-600/20 cursor-pointer">
+                                    <i data-lucide="plus" class="w-4 h-4"></i>
+                                    <span>Registrar Participante</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Supervisión del Sorteo y Respaldo JPG -->
+                        <div class="glass-panel rounded-2xl p-5 sm:p-6 border border-amber-400/20">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                                        <i data-lucide="users" class="w-5 h-5 text-red-400"></i>
+                                        <span>Participantes (<span id="admin-part-count">0</span>)</span>
+                                    </h3>
+                                    <p id="admin-progress-text" class="text-xs text-emerald-200/75 mt-0.5">0 de 0 han girado su ruleta</p>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <!-- Interruptor Global Mostrar/Ocultar Todos los Resultados -->
+                                    <button type="button" onclick="AdminController.toggleRevealSecrets()" id="toggle-secrets-btn"
+                                        class="px-3 py-1.5 rounded-lg bg-[#071711] hover:bg-emerald-950 text-amber-200 border border-amber-400/30 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer">
+                                        <i data-lucide="eye" class="w-3.5 h-3.5 text-amber-400"></i>
+                                        <span>Mostrar Todos los Resultados</span>
+                                    </button>
+
+                                    <!-- Botón Reiniciar Sorteo -->
+                                    <button type="button" onclick="AdminController.confirmResetDraw()"
+                                        class="px-3 py-1.5 rounded-lg bg-red-950/75 hover:bg-red-900/75 text-red-300 border border-red-500/30 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer">
+                                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                        <span>Reiniciar Sorteo</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Barra de Progreso Navideña -->
+                            <div class="w-full h-2.5 bg-[#071711] rounded-full overflow-hidden mb-4 border border-emerald-800/70">
+                                <div id="admin-progress-bar" class="h-full bg-gradient-to-r from-red-600 via-amber-400 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+
+                            <!-- Lista de Participantes -->
+                            <div id="admin-participants-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+                                <!-- Renderizado dinámicamente -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 1: DESBLOQUEAR SESIÓN DE USUARIO (SOLO ADMIN)            -->
+    <!-- ============================================================== -->
+    <div id="unlock-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-panel max-w-sm w-full rounded-3xl p-6 border border-amber-400/30 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-amber-300 font-display font-bold">
+                    <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                    <span>Autorización de Admin</span>
+                </div>
+                <button onclick="App.closeUnlockModal()" class="text-emerald-200/70 hover:text-white p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-sm text-emerald-100/85">
+                Para proteger la privacidad de <strong id="modal-locked-user" class="text-amber-300">este participante</strong>, ingresa el PIN de Admin para liberar este dispositivo.
+            </p>
+            <form onsubmit="UserController.handleUnlockSession(event)" class="space-y-3">
+                <input type="password" id="unlock-pin-input" required inputmode="numeric" placeholder="Ingresa el PIN de administrador"
+                    class="w-full px-4 py-3 rounded-xl bg-[#071711] border border-emerald-700/60 text-center font-display text-xl tracking-[0.35em] text-white focus:outline-none focus:border-amber-400 transition">
+                <div class="flex gap-2">
+                    <button type="button" onclick="App.closeUnlockModal()"
+                        class="flex-1 py-2.5 rounded-xl bg-[#071711] hover:bg-emerald-950 text-emerald-200 text-sm font-medium border border-emerald-800 cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                        class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold cursor-pointer">
+                        Liberar Sesión
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 2: CONFIRMACIÓN PERSONALIZADA                            -->
+    <!-- ============================================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-panel max-w-sm w-full rounded-3xl p-6 border border-amber-400/30 shadow-2xl space-y-4">
+            <h3 id="confirm-modal-title" class="font-display font-bold text-lg text-white">¿Estás seguro?</h3>
+            <p id="confirm-modal-desc" class="text-sm text-emerald-100/85">Esta acción no se puede deshacer.</p>
+            <div class="flex gap-2 pt-2">
+                <button id="confirm-modal-cancel" class="flex-1 py-2.5 rounded-xl bg-[#071711] hover:bg-emerald-950 text-emerald-200 text-sm font-medium border border-emerald-800 cursor-pointer">
+                    Cancelar
+                </button>
+                <button id="confirm-modal-ok" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold cursor-pointer">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 3: EDITAR PARTICIPANTE                                   -->
+    <!-- ============================================================== -->
+    <div id="edit-part-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 border border-amber-400/30 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-lg text-white">Editar Participante</h3>
+                <button onclick="AdminController.closeEditModal()" class="text-emerald-200/70 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="AdminController.saveEditedParticipant(event)" class="space-y-3">
+                <input type="hidden" id="edit-part-id">
+                <div>
+                    <label class="block text-xs text-emerald-200/80 mb-1">Nombre y Apellido</label>
+                    <input type="text" id="edit-part-name" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#071711] border border-emerald-700/60 text-sm text-white focus:border-amber-400 focus:outline-none">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="AdminController.closeEditModal()"
+                        class="flex-1 py-2.5 rounded-xl bg-[#071711] text-emerald-200 text-sm font-medium border border-emerald-800 cursor-pointer">Cancelar</button>
+                    <button type="submit"
+                        class="flex-1 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-sm font-bold cursor-pointer">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 4: VISOR JSON / MIGRACIÓN A FIREBASE FIRESTORE           -->
+    <!-- ============================================================== -->
+    <div id="firebase-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 border border-amber-400/30 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="font-display font-bold text-lg text-white">Estructura JSON para Firebase Firestore</h3>
+                </div>
+                <button onclick="AdminController.closeFirebaseModal()" class="text-emerald-200/70 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-emerald-100/80 shrink-0">
+                Toda la persistencia está centralizada en <code class="text-amber-300">DataService</code> bajo una estructura compatible con documentos y colecciones de Firestore (<code class="text-emerald-300">eventSettings</code> + colección <code class="text-emerald-300">participants</code>).
+            </p>
+            <pre id="firebase-json-preview" class="flex-1 overflow-auto p-4 rounded-xl bg-[#071711] border border-emerald-800/80 text-xs font-mono text-amber-300"></pre>
+            <div class="flex justify-end gap-2 shrink-0">
+                <button onclick="AdminController.copyJsonToClipboard()"
+                    class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Copiar JSON</span>
+                </button>
+                <button onclick="AdminController.closeFirebaseModal()"
+                    class="px-4 py-2 rounded-xl bg-[#071711] text-emerald-200 text-xs font-medium border border-emerald-800 cursor-pointer">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Canvas oculto de alta resolución (1080x1350px) para exportar postales JPG -->
+    <canvas id="secret-card-canvas" width="1080" height="1350" class="hidden"></canvas>
+
+    <!-- ============================================================== -->
+    <!-- LÓGICA DE LA APLICACIÓN                                        -->
+    <!-- ============================================================== -->
+    <script>
+        /**
+         * ============================================================================
+         * 0. ANIMACIÓN DE NIEVE SUAVE EN SEGUNDO PLANO (#snow-canvas)
+         * ============================================================================
+         */
+        const SnowFX = {
+            canvas: null,
+            ctx: null,
+            flakes: [],
+            width: 0,
+            height: 0,
+
+            init() {
+                this.canvas = document.getElementById('snow-canvas');
+                if (!this.canvas) return;
+                this.ctx = this.canvas.getContext('2d');
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+
+                const count = Math.min(80, Math.floor((this.width * this.height) / 17000));
+                this.flakes = Array.from({ length: Math.max(38, count) }, () => this.createFlake(true));
+                this.loop();
+            },
+
+            resize() {
+                if (!this.canvas) return;
+                this.width = this.canvas.width = window.innerWidth;
+                this.height = this.canvas.height = window.innerHeight;
+            },
+
+            createFlake(randomY = false) {
+                return {
+                    x: Math.random() * (this.width || window.innerWidth),
+                    y: randomY ? Math.random() * (this.height || window.innerHeight) : -10,
+                    r: Math.random() * 2.6 + 1.1,
+                    speedY: Math.random() * 0.9 + 0.4,
+                    drift: (Math.random() - 0.5) * 0.4,
+                    phase: Math.random() * Math.PI * 2,
+                    alpha: Math.random() * 0.55 + 0.25
+                };
+            },
+
+            loop() {
+                if (!this.ctx) return;
+                this.ctx.clearRect(0, 0, this.width, this.height);
+
+                for (let i = 0; i < this.flakes.length; i++) {
+                    const f = this.flakes[i];
+                    f.phase += 0.015;
+                    f.y += f.speedY;
+                    f.x += f.drift + Math.sin(f.phase) * 0.35;
+
+                    if (f.y > this.height + 10) {
+                        this.flakes[i] = this.createFlake(false);
+                    } else if (f.x > this.width + 10) {
+                        f.x = -10;
+                    } else if (f.x < -10) {
+                        f.x = this.width + 10;
+                    }
+
+                    this.ctx.beginPath();
+                    this.ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    this.ctx.fillStyle = `rgba(248, 250, 252, ${f.alpha})`;
+                    this.ctx.fill();
+                }
+
+                requestAnimationFrame(() => this.loop());
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 1. DATA SERVICE (ENCAPSULACIÓN LISTA PARA FIREBASE FIRESTORE)
+         * ============================================================================
+         * Estructura pensada para migrar directamente a Firestore:
+         * - Documento principal: `events/navidad_24_dic` -> `eventSettings`
+         * - Subcolección: `events/navidad_24_dic/participants/{id}`
+         */
+        const DataService = {
+            STORAGE_KEY: 'amigo_secreto_navideno_firestore_ready_v1',
+            DEVICE_LOCK_KEY: 'lockedParticipantId',
+
+            getSampleParticipants() {
+                return [
+                    { id: 'p1', name: 'Sofía Martínez', hasSpun: false, assignedToId: null, spunAt: null },
+                    { id: 'p2', name: 'Carlos Mendoza', hasSpun: false, assignedToId: null, spunAt: null },
+                    { id: 'p3', name: 'Valeria Rojas', hasSpun: false, assignedToId: null, spunAt: null },
+                    { id: 'p4', name: 'Diego Herrera', hasSpun: false, assignedToId: null, spunAt: null },
+                    { id: 'p5', name: 'Camila Torres', hasSpun: false, assignedToId: null, spunAt: null },
+                    { id: 'p6', name: 'Mateo Silva', hasSpun: false, assignedToId: null, spunAt: null },
+                    { id: 'p7', name: 'Lucía Navarro', hasSpun: false, assignedToId: null, spunAt: null },
+                    { id: 'p8', name: 'Andrés Morales', hasSpun: false, assignedToId: null, spunAt: null }
+                ];
+            },
+
+            getDefaultState() {
+                return {
+                    collectionPath: 'events/navidad_24_dic',
+                    eventSettings: {
+                        title: 'Intercambio Navideño 24 de Diciembre',
+                        date: '24 de Diciembre',
+                        budget: '$25.00',
+                        rules: '¡El regalo es libre respetando el presupuesto sugerido y debe venir envuelto con espíritu navideño! Mantén el secreto hasta Nochebuena.',
+                        adminPin: '1996'
+                    },
+                    participants: this.getSampleParticipants().slice(0, 4)
+                };
+            },
+
+            getState() {
+                try {
+                    const raw = localStorage.getItem(this.STORAGE_KEY);
+                    if (!raw) {
+                        const initial = this.getDefaultState();
+                        this.saveState(initial);
+                        return initial;
+                    }
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.participants)) {
+                        parsed.participants.forEach(p => {
+                            p.hasSpun = Boolean(p.hasSpun || p.assignedToId);
+                        });
+                    }
+                    return parsed;
+                } catch (e) {
+                    console.error('Error leyendo DataService:', e);
+                    return this.getDefaultState();
+                }
+            },
+
+            saveState(newState) {
+                try {
+                    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(newState));
+                } catch (e) {
+                    console.error('Error guardando DataService:', e);
+                }
+            },
+
+            getLockedParticipantId() {
+                return localStorage.getItem(this.DEVICE_LOCK_KEY);
+            },
+
+            setLockedParticipantId(participantId) {
+                if (participantId) {
+                    localStorage.setItem(this.DEVICE_LOCK_KEY, participantId);
+                } else {
+                    localStorage.removeItem(this.DEVICE_LOCK_KEY);
+                }
+            },
+
+            recordSpinAssignment(giverId, chosenId) {
+                const state = this.getState();
+                const giver = state.participants.find(p => p.id === giverId);
+                if (!giver) throw new Error('Participante no encontrado.');
+                if (giver.hasSpun || giver.assignedToId) {
+                    throw new Error('Este participante ya completó su giro y su asignación está sellada.');
+                }
+                giver.hasSpun = true;
+                giver.assignedToId = chosenId;
+                giver.spunAt = new Date().toISOString();
+                this.saveState(state);
+                return giver;
+            },
+
+            resetDraw() {
+                const state = this.getState();
+                state.participants.forEach(p => {
+                    p.hasSpun = false;
+                    p.assignedToId = null;
+                    p.spunAt = null;
+                });
+                this.saveState(state);
+            },
+
+            /**
+             * ALGORITMO MATEMÁTICO ANTI-BLOQUEO (TEORÍA DE GRAFOS / BACKTRACKING)
+             * Garantiza que:
+             * (a) Ningún participante se saque a sí mismo.
+             * (b) Ningún participante sea asignado a más de una persona.
+             * (c) Exista al menos una permutación válida sin puntos fijos para todos
+             *     los jugadores restantes que aún no han girado la ruleta.
+             */
+            assignSecretFriend(giverId) {
+                const state = this.getState();
+                const participants = state.participants;
+                const giver = participants.find(p => p.id === giverId);
+
+                if (!giver) throw new Error('Participante no encontrado.');
+                if (giver.hasSpun || giver.assignedToId) {
+                    throw new Error('Tu sorteo ya fue completado y bloqueado. No puedes volver a girar.');
+                }
+                if (participants.length < 2) {
+                    throw new Error('Se necesitan al menos 2 participantes para realizar el sorteo.');
+                }
+
+                // IDs ya tomados como amigos secretos por quienes giraron antes
+                const alreadyAssignedReceiverIds = new Set(
+                    participants.filter(p => p.assignedToId !== null).map(p => p.assignedToId)
+                );
+
+                // Jugadores que aún faltan por girar y receptores aún libres
+                const remainingGivers = participants.filter(p => !p.hasSpun && p.assignedToId === null);
+                const availableReceivers = participants.filter(p => !alreadyAssignedReceiverIds.has(p.id));
+
+                // Filtrar candidatos que cumplan (a), (b) y (c)
+                const validCandidates = availableReceivers.filter(candidate => {
+                    if (candidate.id === giverId) return false;
+                    const nextGivers = remainingGivers.filter(g => g.id !== giverId);
+                    const nextReceivers = availableReceivers.filter(r => r.id !== candidate.id);
+                    return this._hasValidBipartiteMatching(nextGivers, nextReceivers);
+                });
+
+                if (validCandidates.length === 0) {
+                    throw new Error('No quedan combinaciones válidas disponibles. Pide al Admin reiniciar el sorteo.');
+                }
+
+                const chosen = validCandidates[Math.floor(Math.random() * validCandidates.length)];
+                this.recordSpinAssignment(giverId, chosen.id);
+                return chosen;
+            },
+
+            _hasValidBipartiteMatching(givers, receivers) {
+                if (givers.length === 0) return true;
+                const [firstGiver, ...restGivers] = givers;
+                for (let i = 0; i < receivers.length; i++) {
+                    if (receivers[i].id !== firstGiver.id) {
+                        const nextReceivers = receivers.filter((_, idx) => idx !== i);
+                        if (this._hasValidBipartiteMatching(restGivers, nextReceivers)) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 2. MOTOR DE MÚSICA CLÁSICA DE LUCES NAVIDEÑAS Y EFECTOS SONOROS (WEB AUDIO API)
+         * ============================================================================
+         * Reproduce melodías clásicas navideñas con timbre cristalino tipo celesta /
+         * caja de música de luces navideñas (Jingle Bells, Noche de Paz y We Wish You
+         * a Merry Christmas) con control global de Mute siempre disponible.
+         */
+        const ChristmasAudio = {
+            ctx: null,
+            masterGain: null,
+            isMuted: false,
+            isPlayingMusic: false,
+            songIndex: 0,
+            stepIndex: 0,
+            timerId: null,
+
+            // Frecuencias en Hz (Octavas 3 a 6 para timbre cristalino de caja de música)
+            N: {
+                C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+                C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+                C6: 1046.50,
+                C3: 130.81, F3: 174.61, G3: 196.00, A3: 220.00, E3: 164.81, D3: 146.83
+            },
+
+            getSongs() {
+                const N = this.N;
+                return [
+                    // 1. Jingle Bells (Clásico de luces navideñas)
+                    {
+                        tempo: 0.24,
+                        notes: [
+                            [N.E5, 1, N.C3], [N.E5, 1], [N.E5, 2, N.G3],
+                            [N.E5, 1, N.C3], [N.E5, 1], [N.E5, 2, N.G3],
+                            [N.E5, 1, N.C3], [N.G5, 1], [N.C5, 1.5], [N.D5, 0.5], [N.E5, 4, N.C4],
+                            [N.F5, 1, N.F3], [N.F5, 1], [N.F5, 1.5], [N.F5, 0.5],
+                            [N.F5, 1, N.C3], [N.E5, 1], [N.E5, 1], [N.E5, 0.5], [N.E5, 0.5],
+                            [N.E5, 1, N.G3], [N.D5, 1], [N.D5, 1], [N.E5, 1], [N.D5, 2, N.D3], [N.G5, 2, N.G3],
+                            [N.E5, 1, N.C3], [N.E5, 1], [N.E5, 2, N.G3],
+                            [N.E5, 1, N.C3], [N.E5, 1], [N.E5, 2, N.G3],
+                            [N.E5, 1, N.C3], [N.G5, 1], [N.C5, 1.5], [N.D5, 0.5], [N.E5, 4, N.C4],
+                            [N.F5, 1, N.F3], [N.F5, 1], [N.F5, 1.5], [N.F5, 0.5],
+                            [N.F5, 1, N.C3], [N.E5, 1], [N.E5, 1], [N.E5, 0.5], [N.E5, 0.5],
+                            [N.G5, 1, N.G3], [N.G5, 1], [N.F5, 1], [N.D5, 1], [N.C5, 4, N.C3]
+                        ]
+                    },
+                    // 2. Noche de Paz / Silent Night
+                    {
+                        tempo: 0.34,
+                        notes: [
+                            [N.G5, 1.5, N.C3], [N.A5, 0.5], [N.G5, 1], [N.E5, 3, N.G3],
+                            [N.G5, 1.5, N.C3], [N.A5, 0.5], [N.G5, 1], [N.E5, 3, N.G3],
+                            [N.D6, 2, N.G3], [N.D6, 1], [N.B5, 3, N.B4],
+                            [N.C6, 2, N.C3], [N.C6, 1], [N.G5, 3, N.E4],
+                            [N.A5, 2, N.F3], [N.A5, 1], [N.C6, 1.5, N.A4], [N.B5, 0.5], [N.A5, 1],
+                            [N.G5, 1.5, N.C3], [N.A5, 0.5], [N.G5, 1], [N.E5, 3, N.G3],
+                            [N.D6, 2, N.G3], [N.D6, 1], [N.F6 || 1396.91, 1.5, N.B4], [N.D6, 0.5], [N.B5, 1],
+                            [N.C6, 3, N.C3], [N.E6 || 1318.51, 3, N.G4],
+                            [N.C6, 1.5, N.C3], [N.G5, 0.5], [N.E5, 1], [N.G5, 1.5, N.G3], [N.F5, 0.5], [N.D5, 1],
+                            [N.C5, 4, N.C3]
+                        ]
+                    },
+                    // 3. We Wish You a Merry Christmas
+                    {
+                        tempo: 0.26,
+                        notes: [
+                            [N.D5, 1, N.G3],
+                            [N.G5, 1, N.G3], [N.G5, 0.5], [N.A5, 0.5], [N.G5, 0.5], [N.F5, 0.5],
+                            [N.E5, 1, N.C3], [N.E5, 1], [N.E5, 1],
+                            [N.A5, 1, N.A3], [N.A5, 0.5], [N.B5, 0.5], [N.A5, 0.5], [N.G5, 0.5],
+                            [N.F5, 1, N.D3], [N.D5, 1], [N.D5, 1],
+                            [N.B5, 1, N.G3], [N.B5, 0.5], [N.C6, 0.5], [N.B5, 0.5], [N.A5, 0.5],
+                            [N.G5, 1, N.E3], [N.E5, 1], [N.D5, 0.5], [N.D5, 0.5],
+                            [N.E5, 1, N.C3], [N.A5, 1, N.D3], [N.F5, 1], [N.G5, 3, N.G3]
+                        ]
+                    }
+                ];
+            },
+
+            initContext() {
+                if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : 0.65, this.ctx.currentTime);
+                    this.masterGain.connect(this.ctx.destination);
+                }
+            },
+
+            startOnFirstInteraction() {
+                if (this.isPlayingMusic || this.isMuted) return;
+                this.initContext();
+                if (!this.ctx) return;
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume().then(() => {
+                        if (!this.isPlayingMusic && !this.isMuted) {
+                            this.startMusicLoop();
+                        }
+                    }).catch(() => {});
+                } else {
+                    this.startMusicLoop();
+                }
+            },
+
+            startMusicLoop() {
+                if (this.isPlayingMusic) return;
+                this.isPlayingMusic = true;
+                this.scheduleNextNote();
+            },
+
+            stopMusicLoop() {
+                this.isPlayingMusic = false;
+                if (this.timerId) {
+                    clearTimeout(this.timerId);
+                    this.timerId = null;
+                }
+            },
+
+            playMusicBoxTone(freq, durationSec, isBass = false) {
+                if (!this.ctx || !this.masterGain || this.isMuted) return;
+                const now = this.ctx.currentTime;
+
+                // Oscilador principal (timbre cristalino de campanilla / celesta navideña)
+                const osc = this.ctx.createOscillator();
+                const shimmerOsc = this.ctx.createOscillator();
+                const noteGain = this.ctx.createGain();
+
+                osc.type = isBass ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                // Armónico agudo sutil para brillo de luces navideñas
+                shimmerOsc.type = 'sine';
+                shimmerOsc.frequency.setValueAtTime(freq * 2, now);
+
+                const shimmerGain = this.ctx.createGain();
+                shimmerGain.gain.setValueAtTime(isBass ? 0.008 : 0.032, now);
+                shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(durationSec * 0.7, 0.45));
+
+                const peak = isBass ? 0.055 : 0.095;
+                noteGain.gain.setValueAtTime(0.0001, now);
+                noteGain.gain.linearRampToValueAtTime(peak, now + 0.015);
+                noteGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec * 1.35);
+
+                osc.connect(noteGain);
+                shimmerOsc.connect(shimmerGain);
+                shimmerGain.connect(noteGain);
+                noteGain.connect(this.masterGain);
+
+                osc.start(now);
+                shimmerOsc.start(now);
+                osc.stop(now + durationSec * 1.4);
+                shimmerOsc.stop(now + durationSec * 1.4);
+            },
+
+            scheduleNextNote() {
+                if (!this.isPlayingMusic || this.isMuted) return;
+
+                const songs = this.getSongs();
+                const song = songs[this.songIndex % songs.length];
+                const step = song.notes[this.stepIndex];
+
+                if (!step) {
+                    // Pausa breve entre villancicos y pasar al siguiente
+                    this.stepIndex = 0;
+                    this.songIndex = (this.songIndex + 1) % songs.length;
+                    this.timerId = setTimeout(() => this.scheduleNextNote(), 950);
+                    return;
+                }
+
+                const [melodyFreq, beats, bassFreq] = step;
+                const durationSec = beats * song.tempo;
+
+                if (melodyFreq) {
+                    this.playMusicBoxTone(melodyFreq, durationSec, false);
+                }
+                if (bassFreq) {
+                    this.playMusicBoxTone(bassFreq, durationSec * 1.5, true);
+                }
+
+                this.stepIndex++;
+                this.timerId = setTimeout(() => this.scheduleNextNote(), durationSec * 1000);
+            },
+
+            toggleMute() {
+                this.initContext();
+                this.isMuted = !this.isMuted;
+
+                const icon = document.getElementById('music-icon');
+                const label = document.getElementById('music-label');
+                const btn = document.getElementById('music-toggle-btn');
+
+                if (this.isMuted) {
+                    this.stopMusicLoop();
+                    if (this.masterGain && this.ctx) {
+                        this.masterGain.gain.setValueAtTime(0, this.ctx.currentTime);
+                    }
+                    icon.setAttribute('data-lucide', 'volume-x');
+                    if (label) label.textContent = 'Mute';
+                    btn.classList.remove('text-amber-200', 'border-amber-400/25');
+                    btn.classList.add('text-red-300', 'border-red-500/40');
+                    UI.toast('Música y sonidos silenciados 🔇', 'info');
+                } else {
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                    if (this.masterGain && this.ctx) {
+                        this.masterGain.gain.setValueAtTime(0.65, this.ctx.currentTime);
+                    }
+                    icon.setAttribute('data-lucide', 'volume-2');
+                    if (label) label.textContent = 'Música';
+                    btn.classList.remove('text-red-300', 'border-red-500/40');
+                    btn.classList.add('text-amber-200', 'border-amber-400/25');
+                    this.startMusicLoop();
+                    UI.toast('Música clásica navideña activada 🎶🎄', 'success');
+                }
+                lucide.createIcons();
+            },
+
+            playTick() {
+                if (this.isMuted) return;
+                try {
+                    this.initContext();
+                    if (this.ctx.state === 'suspended') this.ctx.resume();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(880, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(320, this.ctx.currentTime + 0.04);
+
+                    gain.gain.setValueAtTime(0.14, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.045);
+
+                    osc.connect(gain);
+                    gain.connect(this.masterGain || this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.05);
+                } catch (_) {}
+            },
+
+            playWin() {
+                if (this.isMuted) return;
+                try {
+                    this.initContext();
+                    if (this.ctx.state === 'suspended') this.ctx.resume();
+                    // Fanfarria navideña brillante tipo campanillas
+                    const fanfare = [
+                        { f: 523.25, t: 0.00, d: 0.16 },
+                        { f: 659.25, t: 0.12, d: 0.16 },
+                        { f: 783.99, t: 0.24, d: 0.18 },
+                        { f: 1046.50, t: 0.38, d: 0.55 }
+                    ];
+                    fanfare.forEach(n => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'sine';
+                        const st = this.ctx.currentTime + n.t;
+                        osc.frequency.setValueAtTime(n.f, st);
+                        gain.gain.setValueAtTime(0.18, st);
+                        gain.gain.exponentialRampToValueAtTime(0.001, st + n.d);
+                        osc.connect(gain);
+                        gain.connect(this.masterGain || this.ctx.destination);
+                        osc.start(st);
+                        osc.stop(st + n.d + 0.03);
+                    });
+                } catch (_) {}
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 3. UTILIDADES DE INTERFAZ Y NORMALIZACIÓN
+         * ============================================================================
+         */
+        const UI = {
+            normalizeText(str) {
+                return (str || '')
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            },
+
+            getInitials(name) {
+                const parts = (name || 'US').trim().split(/\s+/);
+                if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+                return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+            },
+
+            formatTimestamp(isoStr) {
+                if (!isoStr) return '';
+                try {
+                    const d = new Date(isoStr);
+                    return d.toLocaleString('es-ES', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    });
+                } catch (_) {
+                    return '';
+                }
+            },
+
+            toast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const el = document.createElement('div');
+                const colors = {
+                    success: 'bg-[#0b2219] border-amber-400/60 text-amber-200',
+                    error: 'bg-red-950 border-red-500/60 text-red-200',
+                    info: 'bg-[#0b2219] border-emerald-500/60 text-emerald-200'
+                };
+                el.className = `pointer-events-auto p-3.5 rounded-2xl border shadow-xl backdrop-blur-md text-sm font-medium flex items-center gap-2.5 transition-all duration-300 transform translate-y-0 opacity-100 ${colors[type] || colors.info}`;
+                el.innerHTML = `<span>${message}</span>`;
+                container.appendChild(el);
+
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(-10px)';
+                    setTimeout(() => el.remove(), 300);
+                }, 3400);
+            },
+
+            confirm(title, desc) {
+                return new Promise((resolve) => {
+                    const modal = document.getElementById('confirm-modal');
+                    document.getElementById('confirm-modal-title').textContent = title;
+                    document.getElementById('confirm-modal-desc').textContent = desc;
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+
+                    const cleanup = (result) => {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                        resolve(result);
+                    };
+
+                    document.getElementById('confirm-modal-ok').onclick = () => cleanup(true);
+                    document.getElementById('confirm-modal-cancel').onclick = () => cleanup(false);
+                });
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 4. CONTROLADOR DE LA RULETA NAVIDEÑA (SIEMPRE MUESTRA TODOS LOS NOMBRES)
+         * ============================================================================
+         */
+        const RouletteController = {
+            canvas: null,
+            ctx: null,
+            segments: [],
+            currentAngle: 0,
+            isSpinning: false,
+            lastTickIndex: -1,
+
+            palette: [
+                { bg: '#b91c1c', text: '#FFFFFF' }, // Rojo carmesí
+                { bg: '#065f46', text: '#FEF3C7' }, // Verde esmeralda oscuro
+                { bg: '#92400e', text: '#FEF3C7' }  // Dorado oscuro
+            ],
+
+            init(participants) {
+                this.canvas = document.getElementById('roulette-canvas');
+                if (!this.canvas) return;
+                this.ctx = this.canvas.getContext('2d');
+
+                // Visualmente SIEMPRE muestra a TODOS los participantes registrados
+                this.segments = participants.length > 0
+                    ? [...participants]
+                    : [{ id: 'demo', name: 'Esperando participantes' }];
+
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+            },
+
+            resize() {
+                if (!this.canvas) return;
+                const parent = this.canvas.parentElement;
+                const size = parent.clientWidth || 340;
+                const dpr = window.devicePixelRatio || 1;
+                this.canvas.width = size * dpr;
+                this.canvas.height = size * dpr;
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                this.draw(size);
+            },
+
+            draw(size) {
+                const ctx = this.ctx;
+                const cx = size / 2;
+                const cy = size / 2;
+                const radius = size / 2 - 6;
+                const count = this.segments.length;
+                const arc = (2 * Math.PI) / count;
+
+                ctx.clearRect(0, 0, size, size);
+
+                for (let i = 0; i < count; i++) {
+                    const angle = this.currentAngle + i * arc;
+                    const theme = this.palette[i % this.palette.length];
+
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.arc(cx, cy, radius, angle, angle + arc);
+                    ctx.closePath();
+
+                    ctx.fillStyle = theme.bg;
+                    ctx.fill();
+
+                    // Borde dorado brillante entre secciones
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+                    ctx.stroke();
+
+                    // Perla dorada en el borde exterior
+                    const dotAngle = angle + arc / 2;
+                    const dotX = cx + Math.cos(dotAngle) * (radius - 8);
+                    const dotY = cy + Math.sin(dotAngle) * (radius - 8);
+                    ctx.beginPath();
+                    ctx.arc(dotX, dotY, 2.8, 0, Math.PI * 2);
+                    ctx.fillStyle = '#FDE68A';
+                    ctx.fill();
+
+                    // Etiqueta del participante
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(angle + arc / 2);
+                    ctx.textAlign = 'right';
+                    ctx.fillStyle = theme.text;
+                    ctx.font = `800 ${count > 10 ? 10 : 12.5}px "Plus Jakarta Sans", sans-serif`;
+
+                    const rawName = this.segments[i].name;
+                    const parts = rawName.split(' ');
+                    const shortLabel = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : rawName;
+                    ctx.fillText(shortLabel.substring(0, 15), radius - 20, 4);
+                    ctx.restore();
+                }
+
+                // Aro exterior dorado brillante
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#FBBF24';
+                ctx.stroke();
+
+                // Aro interior central
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius * 0.27, 0, 2 * Math.PI);
+                ctx.fillStyle = '#071711';
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#FBBF24';
+                ctx.stroke();
+            },
+
+            spin() {
+                if (this.isSpinning) return;
+                ChristmasAudio.startOnFirstInteraction();
+
+                const currentUserId = DataService.getLockedParticipantId();
+                if (!currentUserId) return;
+
+                const state = DataService.getState();
+                const currentUser = state.participants.find(p => p.id === currentUserId);
+                if (!currentUser || currentUser.hasSpun || currentUser.assignedToId) {
+                    UI.toast('Tu amigo secreto ya fue asignado y sellado. No puedes volver a girar.', 'error');
+                    UserController.renderUserView();
+                    return;
+                }
+
+                document.getElementById('spin-btn-main').disabled = true;
+                document.getElementById('spin-btn-center').disabled = true;
+
+                let chosenFriend;
+                try {
+                    chosenFriend = DataService.assignSecretFriend(currentUserId);
+                } catch (err) {
+                    document.getElementById('spin-btn-main').disabled = false;
+                    document.getElementById('spin-btn-center').disabled = false;
+                    UI.toast(err.message, 'error');
+                    UserController.renderUserView();
+                    return;
+                }
+
+                this.isSpinning = true;
+
+                const targetIndex = this.segments.findIndex(s => s.id === chosenFriend.id);
+                const count = this.segments.length;
+                const arc = (2 * Math.PI) / count;
+
+                const pointerAngle = -Math.PI / 2;
+                const targetSegmentCenter = targetIndex * arc + arc / 2;
+                let desiredFinalMod = (pointerAngle - targetSegmentCenter) % (2 * Math.PI);
+                if (desiredFinalMod < 0) desiredFinalMod += 2 * Math.PI;
+
+                const currentMod = ((this.currentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                let delta = desiredFinalMod - currentMod;
+                if (delta <= 0) delta += 2 * Math.PI;
+
+                const jitter = (Math.random() - 0.5) * (arc * 0.42);
+                const totalRotation = delta + (6 * 2 * Math.PI) + jitter;
+
+                const startAngle = this.currentAngle;
+                const duration = 4700;
+                const startTime = performance.now();
+
+                const animate = (now) => {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+
+                    const easeOut = 1 - Math.pow(1 - progress, 4);
+                    this.currentAngle = startAngle + totalRotation * easeOut;
+
+                    const normalized = (((-Math.PI / 2 - this.currentAngle) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                    const currentSegIdx = Math.floor(normalized / arc);
+                    if (currentSegIdx !== this.lastTickIndex) {
+                        this.lastTickIndex = currentSegIdx;
+                        ChristmasAudio.playTick();
+                    }
+
+                    const size = this.canvas.parentElement.clientWidth || 340;
+                    this.draw(size);
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        this.isSpinning = false;
+                        ChristmasAudio.playWin();
+                        this.triggerCelebration();
+                        setTimeout(() => {
+                            UserController.renderUserView();
+                        }, 650);
+                    }
+                };
+
+                requestAnimationFrame(animate);
+            },
+
+            triggerCelebration() {
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 110,
+                        spread: 85,
+                        origin: { y: 0.6 },
+                        colors: ['#DC2626', '#16A34A', '#FBBF24', '#FFFFFF']
+                    });
+                }
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 5. CONTROLADOR DEL PARTICIPANTE (LOGIN TOLERANTE, BLOQUEO Y REVELACIÓN)
+         * ============================================================================
+         */
+        const UserController = {
+            handleLogin(e) {
+                e.preventDefault();
+                ChristmasAudio.startOnFirstInteraction();
+
+                const input = document.getElementById('participant-name-input');
+                const errorBox = document.getElementById('user-login-error');
+                const query = UI.normalizeText(input.value);
+
+                const state = DataService.getState();
+                const match = state.participants.find(p => UI.normalizeText(p.name) === query);
+
+                if (!match) {
+                    errorBox.classList.remove('hidden');
+                    UI.toast('No se encontró ese Nombre y Apellido en la lista', 'error');
+                    return;
+                }
+
+                errorBox.classList.add('hidden');
+                input.value = '';
+
+                DataService.setLockedParticipantId(match.id);
+                UI.toast(`🎄 ¡Bienvenido/a, ${match.name}! Sesión bloqueada en este dispositivo.`, 'success');
+                this.renderUserView();
+            },
+
+            handleUnlockSession(e) {
+                e.preventDefault();
+                const pinInput = document.getElementById('unlock-pin-input');
+                const state = DataService.getState();
+
+                if (pinInput.value.trim() !== state.eventSettings.adminPin) {
+                    UI.toast('PIN de Administrador incorrecto', 'error');
+                    pinInput.value = '';
+                    return;
+                }
+
+                pinInput.value = '';
+                DataService.setLockedParticipantId(null);
+                App.closeUnlockModal();
+                UI.toast('Dispositivo liberado. Ya puede ingresar otro participante.', 'info');
+                this.renderUserView();
+            },
+
+            renderUserView() {
+                const state = DataService.getState();
+                const lockedUserId = DataService.getLockedParticipantId();
+
+                document.getElementById('banner-title').textContent = state.eventSettings.title;
+                document.getElementById('banner-date').innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-400"></i> ${state.eventSettings.date}`;
+                document.getElementById('banner-rules').textContent = state.eventSettings.rules;
+                document.getElementById('banner-budget').textContent = state.eventSettings.budget;
+                document.getElementById('header-event-badge').textContent = `🎄 ${state.eventSettings.date}`;
+
+                const loginBox = document.getElementById('user-login-box');
+                const sessionBox = document.getElementById('user-session-box');
+
+                const activeUser = lockedUserId
+                    ? state.participants.find(p => p.id === lockedUserId)
+                    : null;
+
+                if (!activeUser) {
+                    DataService.setLockedParticipantId(null);
+                    loginBox.classList.remove('hidden');
+                    sessionBox.classList.add('hidden');
+                    lucide.createIcons();
+                    return;
+                }
+
+                loginBox.classList.add('hidden');
+                sessionBox.classList.remove('hidden');
+
+                document.getElementById('active-user-name').textContent = activeUser.name;
+                document.getElementById('active-user-initials').textContent = UI.getInitials(activeUser.name);
+                document.getElementById('modal-locked-user').textContent = activeUser.name;
+
+                const wheelStage = document.getElementById('wheel-stage');
+                const resultStage = document.getElementById('result-stage');
+
+                if (!activeUser.hasSpun && !activeUser.assignedToId) {
+                    wheelStage.classList.remove('hidden');
+                    resultStage.classList.add('hidden');
+                    document.getElementById('spin-btn-main').disabled = false;
+                    document.getElementById('spin-btn-center').disabled = false;
+                    RouletteController.init(state.participants);
+                } else {
+                    wheelStage.classList.add('hidden');
+                    document.getElementById('spin-btn-main').disabled = true;
+                    document.getElementById('spin-btn-center').disabled = true;
+                    resultStage.classList.remove('hidden');
+
+                    const friend = state.participants.find(p => p.id === activeUser.assignedToId);
+                    document.getElementById('assigned-friend-name').textContent = friend ? friend.name : 'Participante';
+
+                    document.getElementById('result-budget-inline').textContent = state.eventSettings.budget;
+                    document.getElementById('result-budget').textContent = state.eventSettings.budget;
+                    document.getElementById('result-date').textContent = state.eventSettings.date;
+                }
+
+                lucide.createIcons();
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 6. CONTROLADOR DE ADMINISTRACIÓN (PIN, SUPERVISIÓN Y RESPALDO JPG)
+         * ============================================================================
+         */
+        const AdminController = {
+            isAuthenticated: false,
+            revealAllSecrets: false,
+            revealedRowIds: new Set(),
+
+            handleLogin(e) {
+                e.preventDefault();
+                ChristmasAudio.startOnFirstInteraction();
+
+                const pinInput = document.getElementById('admin-pin-input');
+                const state = DataService.getState();
+
+                if (pinInput.value.trim() === state.eventSettings.adminPin) {
+                    this.isAuthenticated = true;
+                    pinInput.value = '';
+                    UI.toast('🎅 Acceso de Administrador concedido', 'success');
+                    this.renderAdminView();
+                } else {
+                    UI.toast('PIN incorrecto. Intenta nuevamente.', 'error');
+                    pinInput.value = '';
+                }
+            },
+
+            logout() {
+                this.isAuthenticated = false;
+                this.revealAllSecrets = false;
+                this.revealedRowIds.clear();
+                App.switchMode('user');
+            },
+
+            saveSettings(e) {
+                e.preventDefault();
+                const state = DataService.getState();
+                state.eventSettings.title = document.getElementById('cfg-title').value.trim();
+                state.eventSettings.budget = document.getElementById('cfg-budget').value.trim();
+                state.eventSettings.date = document.getElementById('cfg-date').value.trim();
+                state.eventSettings.rules = document.getElementById('cfg-rules').value.trim();
+                state.eventSettings.adminPin = document.getElementById('cfg-pin').value.trim();
+
+                DataService.saveState(state);
+                UI.toast('Configuración del evento guardada correctamente', 'success');
+                this.renderAdminView();
+            },
+
+            addParticipant(e) {
+                e.preventDefault();
+                const nameInput = document.getElementById('new-part-name');
+                const name = nameInput.value.trim().replace(/\s+/g, ' ');
+
+                if (!name) return;
+
+                const state = DataService.getState();
+                const exists = state.participants.some(p => UI.normalizeText(p.name) === UI.normalizeText(name));
+                if (exists) {
+                    UI.toast('Ya existe un participante con ese Nombre y Apellido', 'error');
+                    return;
+                }
+
+                state.participants.push({
+                    id: 'p_' + Date.now(),
+                    name,
+                    hasSpun: false,
+                    assignedToId: null,
+                    spunAt: null
+                });
+
+                DataService.saveState(state);
+                nameInput.value = '';
+                UI.toast(`🎄 ${name} agregado al intercambio`, 'success');
+                this.renderAdminView();
+            },
+
+            async deleteParticipant(id) {
+                const state = DataService.getState();
+                const target = state.participants.find(p => p.id === id);
+                if (!target) return;
+
+                const hasDrawStarted = state.participants.some(p => p.assignedToId !== null);
+                const msg = hasDrawStarted
+                    ? `Si eliminas a ${target.name} con el sorteo iniciado, se reiniciarán las asignaciones para evitar bloqueos matemáticos. ¿Continuar?`
+                    : `¿Eliminar a ${target.name} de la lista?`;
+
+                const ok = await UI.confirm('Eliminar participante', msg);
+                if (!ok) return;
+
+                state.participants = state.participants.filter(p => p.id !== id);
+                if (hasDrawStarted) {
+                    state.participants.forEach(p => {
+                        p.hasSpun = false;
+                        p.assignedToId = null;
+                        p.spunAt = null;
+                    });
+                    this.revealedRowIds.clear();
+                }
+
+                if (DataService.getLockedParticipantId() === id) {
+                    DataService.setLockedParticipantId(null);
+                }
+
+                DataService.saveState(state);
+                UI.toast('Participante eliminado', 'info');
+                this.renderAdminView();
+            },
+
+            openEditModal(id) {
+                const state = DataService.getState();
+                const p = state.participants.find(item => item.id === id);
+                if (!p) return;
+
+                document.getElementById('edit-part-id').value = p.id;
+                document.getElementById('edit-part-name').value = p.name;
+
+                const modal = document.getElementById('edit-part-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            },
+
+            closeEditModal() {
+                const modal = document.getElementById('edit-part-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            },
+
+            saveEditedParticipant(e) {
+                e.preventDefault();
+                const id = document.getElementById('edit-part-id').value;
+                const name = document.getElementById('edit-part-name').value.trim().replace(/\s+/g, ' ');
+
+                const state = DataService.getState();
+                const duplicate = state.participants.some(p => p.id !== id && UI.normalizeText(p.name) === UI.normalizeText(name));
+                if (duplicate) {
+                    UI.toast('Ya existe otro participante con ese nombre', 'error');
+                    return;
+                }
+
+                const target = state.participants.find(p => p.id === id);
+                if (target) {
+                    target.name = name;
+                    DataService.saveState(state);
+                    UI.toast('Datos del participante actualizados', 'success');
+                }
+                this.closeEditModal();
+                this.renderAdminView();
+            },
+
+            toggleRevealSecrets() {
+                this.revealAllSecrets = !this.revealAllSecrets;
+                if (!this.revealAllSecrets) {
+                    this.revealedRowIds.clear();
+                }
+                this.renderAdminView();
+            },
+
+            toggleRowSecret(id) {
+                if (this.revealedRowIds.has(id)) {
+                    this.revealedRowIds.delete(id);
+                } else {
+                    this.revealedRowIds.add(id);
+                }
+                this.renderAdminView();
+            },
+
+            downloadParticipantCard(giverId) {
+                const state = DataService.getState();
+                const giver = state.participants.find(p => p.id === giverId);
+                if (!giver || !giver.hasSpun || !giver.assignedToId) {
+                    UI.toast('Este participante aún no ha girado la ruleta.', 'error');
+                    return;
+                }
+                const receiver = state.participants.find(p => p.id === giver.assignedToId);
+                if (!receiver) {
+                    UI.toast('No se encontró el amigo secreto asignado.', 'error');
+                    return;
+                }
+                SecretCardGenerator.downloadJPG(giver, receiver, state.eventSettings);
+            },
+
+            async confirmResetDraw() {
+                const ok = await UI.confirm(
+                    '¿Reiniciar todo el sorteo?',
+                    'Todos los participantes volverán a tener su ruleta disponible y se borrarán las asignaciones actuales.'
+                );
+                if (!ok) return;
+
+                DataService.resetDraw();
+                this.revealedRowIds.clear();
+                UI.toast('Sorteo reiniciado. Todos pueden volver a girar.', 'info');
+                this.renderAdminView();
+            },
+
+            async loadSampleData() {
+                const ok = await UI.confirm(
+                    'Cargar grupo navideño de 8 participantes',
+                    'Se cargará un grupo de 8 participantes de ejemplo (reiniciando el sorteo actual y liberando la sesión).'
+                );
+                if (!ok) return;
+
+                const state = DataService.getState();
+                state.participants = DataService.getSampleParticipants();
+                this.revealedRowIds.clear();
+                DataService.setLockedParticipantId(null);
+                DataService.saveState(state);
+                UI.toast('Grupo navideño de 8 participantes cargado con éxito', 'success');
+                this.renderAdminView();
+            },
+
+            openFirebaseModal() {
+                const state = DataService.getState();
+                document.getElementById('firebase-json-preview').textContent = JSON.stringify(state, null, 2);
+                const modal = document.getElementById('firebase-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            },
+
+            closeFirebaseModal() {
+                const modal = document.getElementById('firebase-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            },
+
+            copyJsonToClipboard() {
+                const text = document.getElementById('firebase-json-preview').textContent;
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                UI.toast('JSON copiado al portapapeles 📋', 'success');
+            },
+
+            renderAdminView() {
+                const loginBox = document.getElementById('admin-login-box');
+                const dashBox = document.getElementById('admin-dashboard-box');
+
+                if (!this.isAuthenticated) {
+                    loginBox.classList.remove('hidden');
+                    dashBox.classList.add('hidden');
+                    lucide.createIcons();
+                    return;
+                }
+
+                loginBox.classList.add('hidden');
+                dashBox.classList.remove('hidden');
+
+                const state = DataService.getState();
+
+                document.getElementById('cfg-title').value = state.eventSettings.title;
+                document.getElementById('cfg-budget').value = state.eventSettings.budget;
+                document.getElementById('cfg-date').value = state.eventSettings.date;
+                document.getElementById('cfg-rules').value = state.eventSettings.rules;
+                document.getElementById('cfg-pin').value = state.eventSettings.adminPin;
+
+                const total = state.participants.length;
+                const completed = state.participants.filter(p => Boolean(p.hasSpun && p.assignedToId)).length;
+                const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+                document.getElementById('admin-part-count').textContent = total;
+                document.getElementById('admin-progress-text').textContent = `${completed} de ${total} participantes han girado su ruleta (${pct}%)`;
+                document.getElementById('admin-progress-bar').style.width = `${pct}%`;
+
+                const toggleBtn = document.getElementById('toggle-secrets-btn');
+                toggleBtn.innerHTML = this.revealAllSecrets
+                    ? `<i data-lucide="eye-off" class="w-3.5 h-3.5 text-red-400"></i><span>Ocultar Todos los Resultados</span>`
+                    : `<i data-lucide="eye" class="w-3.5 h-3.5 text-amber-400"></i><span>Mostrar Todos los Resultados</span>`;
+
+                const listContainer = document.getElementById('admin-participants-list');
+                if (total === 0) {
+                    listContainer.innerHTML = `
+                        <div class="text-center py-8 text-emerald-200/60 text-sm border border-dashed border-emerald-800/70 rounded-2xl">
+                            Aún no hay participantes registrados. Agrega personas arriba o carga el grupo de 8 participantes.
+                        </div>`;
+                } else {
+                    listContainer.innerHTML = state.participants.map(p => {
+                        const hasSpun = Boolean(p.hasSpun && p.assignedToId);
+                        const receiver = hasSpun ? state.participants.find(r => r.id === p.assignedToId) : null;
+                        const isRowRevealed = this.revealAllSecrets || this.revealedRowIds.has(p.id);
+                        const spunDateLabel = UI.formatTimestamp(p.spunAt);
+
+                        let statusBadge = '';
+                        let secretInfoBox = '';
+                        let adminCompletedActions = '';
+
+                        if (hasSpun) {
+                            statusBadge = `
+                                <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-900/75 text-amber-300 border border-amber-400/35 font-semibold inline-flex items-center gap-1">
+                                    <i data-lucide="check-circle-2" class="w-3 h-3 text-emerald-400"></i> Ya giró la ruleta
+                                </span>
+                                ${spunDateLabel ? `<span class="text-[11px] text-emerald-300/70">• ${spunDateLabel}</span>` : ''}
+                            `;
+
+                            secretInfoBox = isRowRevealed
+                                ? `<div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-red-950/85 border border-amber-400/45 text-xs text-amber-200">
+                                        <i data-lucide="gift" class="w-3.5 h-3.5 text-amber-400"></i>
+                                        <span>Amigo Secreto: <strong class="text-white">${receiver ? receiver.name : 'N/A'}</strong></span>
+                                   </div>`
+                                : `<div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#071711] border border-emerald-800/75 text-xs text-emerald-300/75">
+                                        <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400"></i>
+                                        <span>Amigo Secreto: <strong>••••••••••••</strong></span>
+                                   </div>`;
+
+                            adminCompletedActions = `
+                                <button type="button" onclick="AdminController.toggleRowSecret('${p.id}')"
+                                    title="${isRowRevealed ? 'Ocultar Amigo Secreto' : 'Ver Amigo Secreto'}"
+                                    class="px-2.5 py-1.5 rounded-lg bg-[#071711] hover:bg-emerald-950 text-amber-300 border border-amber-400/30 text-xs font-medium transition inline-flex items-center gap-1 cursor-pointer">
+                                    <i data-lucide="${isRowRevealed ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+                                    <span>${isRowRevealed ? 'Ocultar' : 'Ver'}</span>
+                                </button>
+                                <button type="button" onclick="AdminController.downloadParticipantCard('${p.id}')"
+                                    title="Guardar Amigo Secreto de ${p.name}"
+                                    class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 to-amber-500 hover:brightness-110 text-slate-950 font-bold text-xs shadow transition inline-flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="download" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                                    <span>Guardar Amigo Secreto</span>
+                                </button>
+                            `;
+                        } else {
+                            statusBadge = `
+                                <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 font-medium inline-flex items-center gap-1">
+                                    <i data-lucide="clock" class="w-3 h-3"></i> Pendiente por girar
+                                </span>
+                            `;
+                        }
+
+                        return `
+                            <div class="p-4 rounded-2xl bg-[#071711]/90 border border-emerald-800/75 flex flex-col gap-3 hover:border-amber-400/35 transition">
+                                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                                    <div class="space-y-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="font-display font-bold text-white text-base">${p.name}</span>
+                                            ${statusBadge}
+                                        </div>
+                                        ${secretInfoBox}
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center gap-1.5 self-start sm:self-center shrink-0">
+                                        ${adminCompletedActions}
+                                        <button onclick="AdminController.openEditModal('${p.id}')" title="Editar"
+                                            class="p-2 rounded-lg bg-[#0b2219] hover:bg-emerald-900 text-emerald-200 border border-emerald-800/60 transition cursor-pointer">
+                                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                        <button onclick="AdminController.deleteParticipant('${p.id}')" title="Eliminar"
+                                            class="p-2 rounded-lg bg-[#0b2219] hover:bg-red-950 text-emerald-300 hover:text-red-400 border border-emerald-800/60 transition cursor-pointer">
+                                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                lucide.createIcons();
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 7. CONTROLADOR DE NAVEGACIÓN Y ARRANQUE
+         * ============================================================================
+         */
+        const App = {
+            currentMode: 'user',
+
+            init() {
+                SnowFX.init();
+                this.switchMode('user');
+                lucide.createIcons();
+
+                // Iniciar música navideña clásica en la primera interacción del usuario
+                const unlockAudio = () => {
+                    ChristmasAudio.startOnFirstInteraction();
+                    document.removeEventListener('pointerdown', unlockAudio);
+                    document.removeEventListener('keydown', unlockAudio);
+                };
+                document.addEventListener('pointerdown', unlockAudio);
+                document.addEventListener('keydown', unlockAudio);
+            },
+
+            switchMode(mode) {
+                this.currentMode = mode;
+                const viewUser = document.getElementById('view-user');
+                const viewAdmin = document.getElementById('view-admin');
+                const btnUser = document.getElementById('nav-user-btn');
+                const btnAdmin = document.getElementById('nav-admin-btn');
+
+                if (mode === 'user') {
+                    viewUser.classList.remove('hidden');
+                    viewAdmin.classList.add('hidden');
+
+                    btnUser.className = 'px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-red-600 text-white shadow-md shadow-red-600/25 cursor-pointer whitespace-nowrap shrink-0';
+                    btnAdmin.className = 'px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-emerald-950/90 hover:bg-emerald-900 text-slate-200 border border-amber-400/20 cursor-pointer whitespace-nowrap shrink-0';
+
+                    UserController.renderUserView();
+                } else {
+                    viewUser.classList.add('hidden');
+                    viewAdmin.classList.remove('hidden');
+
+                    btnAdmin.className = 'px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-amber-400 text-slate-950 font-bold shadow-md shadow-amber-400/25 cursor-pointer whitespace-nowrap shrink-0';
+                    btnUser.className = 'px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-emerald-950/90 hover:bg-emerald-900 text-slate-200 border border-amber-400/20 cursor-pointer whitespace-nowrap shrink-0';
+
+                    AdminController.renderAdminView();
+                }
+            },
+
+            openUnlockModal() {
+                const modal = document.getElementById('unlock-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => document.getElementById('unlock-pin-input').focus(), 100);
+            },
+
+            closeUnlockModal() {
+                const modal = document.getElementById('unlock-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 8. GENERADOR DE POSTAL NAVIDEÑA JPG EN ALTA RESOLUCIÓN (1080x1350px)
+         * ============================================================================
+         */
+        const SecretCardGenerator = {
+            drawRoundedRect(ctx, x, y, width, height, radius) {
+                ctx.beginPath();
+                ctx.moveTo(x + radius, y);
+                ctx.lineTo(x + width - radius, y);
+                ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+                ctx.lineTo(x + width, y + height - radius);
+                ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+                ctx.lineTo(x + radius, y + height);
+                ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+                ctx.lineTo(x, y + radius);
+                ctx.quadraticCurveTo(x, y, x + radius, y);
+                ctx.closePath();
+            },
+
+            drawSnowflake(ctx, cx, cy, size, color) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.5;
+                ctx.lineCap = 'round';
+                for (let i = 0; i < 6; i++) {
+                    ctx.rotate(Math.PI / 3);
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(0, -size);
+                    ctx.moveTo(0, -size * 0.55);
+                    ctx.lineTo(-size * 0.25, -size * 0.78);
+                    ctx.moveTo(0, -size * 0.55);
+                    ctx.lineTo(size * 0.25, -size * 0.78);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            },
+
+            wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
+                const words = (text || '').split(' ');
+                let line = '';
+                let lines = [];
+
+                for (let n = 0; n < words.length; n++) {
+                    const testLine = line + words[n] + ' ';
+                    const metrics = ctx.measureText(testLine);
+                    if (metrics.width > maxWidth && n > 0) {
+                        lines.push(line.trim());
+                        line = words[n] + ' ';
+                    } else {
+                        line = testLine;
+                    }
+                }
+                if (line.trim()) lines.push(line.trim());
+
+                if (lines.length > maxLines) {
+                    lines = lines.slice(0, maxLines);
+                    lines[maxLines - 1] = lines[maxLines - 1].replace(/\s+\S*$/, '') + '...';
+                }
+
+                lines.forEach((l, idx) => {
+                    ctx.fillText(l, x, y + idx * lineHeight);
+                });
+
+                return lines.length * lineHeight;
+            },
+
+            downloadJPG(participantObj = null, assignedFriendObj = null, settingsObj = null) {
+                try {
+                    const state = DataService.getState();
+                    const settings = settingsObj || state.eventSettings;
+                    let giver = participantObj;
+                    let receiver = assignedFriendObj;
+
+                    if (!giver) {
+                        const lockedUserId = DataService.getLockedParticipantId();
+                        giver = state.participants.find(p => p.id === lockedUserId);
+                    }
+
+                    if (!giver || !giver.assignedToId) {
+                        UI.toast('Aún no hay un amigo secreto asignado para generar la postal.', 'error');
+                        return;
+                    }
+
+                    if (!receiver) {
+                        receiver = state.participants.find(p => p.id === giver.assignedToId);
+                    }
+
+                    if (!receiver) {
+                        UI.toast('No se encontraron los datos del amigo secreto asignado.', 'error');
+                        return;
+                    }
+
+                    const canvas = document.getElementById('secret-card-canvas');
+                    const ctx = canvas.getContext('2d');
+                    const W = 1080;
+                    const H = 1350;
+                    canvas.width = W;
+                    canvas.height = H;
+
+                    // 1. Fondo verde pino navideño profundo
+                    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+                    bgGrad.addColorStop(0, '#071711');
+                    bgGrad.addColorStop(0.5, '#0b2219');
+                    bgGrad.addColorStop(1, '#071711');
+                    ctx.fillStyle = bgGrad;
+                    ctx.fillRect(0, 0, W, H);
+
+                    // Resplandores navideños
+                    const glowTop = ctx.createRadialGradient(W * 0.18, H * 0.14, 20, W * 0.18, H * 0.14, 520);
+                    glowTop.addColorStop(0, 'rgba(185, 28, 28, 0.35)');
+                    glowTop.addColorStop(1, 'rgba(185, 28, 28, 0)');
+                    ctx.fillStyle = glowTop;
+                    ctx.fillRect(0, 0, W, H);
+
+                    const glowBottom = ctx.createRadialGradient(W * 0.85, H * 0.86, 20, W * 0.85, H * 0.86, 540);
+                    glowBottom.addColorStop(0, 'rgba(251, 191, 36, 0.25)');
+                    glowBottom.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                    ctx.fillStyle = glowBottom;
+                    ctx.fillRect(0, 0, W, H);
+
+                    // 2. Copos de nieve y destellos dorados
+                    this.drawSnowflake(ctx, 135, 145, 24, 'rgba(251, 191, 36, 0.35)');
+                    this.drawSnowflake(ctx, 945, 165, 28, 'rgba(248, 250, 252, 0.25)');
+                    this.drawSnowflake(ctx, 145, 1205, 26, 'rgba(248, 250, 252, 0.22)');
+                    this.drawSnowflake(ctx, 935, 1185, 24, 'rgba(251, 191, 36, 0.35)');
+
+                    const stars = [
+                        { x: 210, y: 115, r: 4, c: '#FBBF24' },
+                        { x: 870, y: 120, r: 4, c: '#FBBF24' },
+                        { x: 120, y: 650, r: 3.5, c: '#FDE68A' },
+                        { x: 960, y: 680, r: 3.5, c: '#FCA5A5' }
+                    ];
+                    stars.forEach(s => {
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                        ctx.fillStyle = s.c;
+                        ctx.fill();
+                    });
+
+                    // 3. Marco principal de postal navideña
+                    this.drawRoundedRect(ctx, 54, 54, W - 108, H - 108, 48);
+                    ctx.fillStyle = 'rgba(11, 34, 25, 0.92)';
+                    ctx.fill();
+
+                    const borderGrad = ctx.createLinearGradient(54, 54, W - 54, H - 54);
+                    borderGrad.addColorStop(0, '#FBBF24');
+                    borderGrad.addColorStop(0.5, '#DC2626');
+                    borderGrad.addColorStop(1, '#FBBF24');
+                    ctx.lineWidth = 5;
+                    ctx.strokeStyle = borderGrad;
+                    ctx.stroke();
+
+                    this.drawRoundedRect(ctx, 72, 72, W - 144, H - 144, 38);
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+
+                    // 4. Insignia superior
+                    this.drawRoundedRect(ctx, W / 2 - 235, 106, 470, 48, 24);
+                    ctx.fillStyle = '#991B1B';
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#FBBF24';
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#FEF3C7';
+                    ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText('🎄 24 DE DICIEMBRE • NAVIDAD 🎄', W / 2, 138);
+
+                    // Título del evento
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = '800 40px "Plus Jakarta Sans", sans-serif';
+                    this.wrapText(ctx, settings.title.toUpperCase(), W / 2, 212, W - 190, 48, 2);
+
+                    // Línea divisoria dorada
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(150, 295);
+                    ctx.lineTo(W - 150, 295);
+                    ctx.stroke();
+
+                    // 5. Participante
+                    ctx.fillStyle = '#A7F3D0';
+                    ctx.font = '600 26px "Inter", sans-serif';
+                    ctx.fillText('Participante:', W / 2, 348);
+
+                    ctx.fillStyle = '#F8FAFC';
+                    ctx.font = '800 38px "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText(giver.name, W / 2, 398);
+
+                    // 6. Tarjeta central destacada con el Amigo Secreto
+                    this.drawRoundedRect(ctx, 106, 448, W - 212, 340, 36);
+                    const heroGrad = ctx.createLinearGradient(106, 448, W - 106, 788);
+                    heroGrad.addColorStop(0, '#7F1D1D');
+                    heroGrad.addColorStop(0.55, '#450A0A');
+                    heroGrad.addColorStop(1, '#071711');
+                    ctx.fillStyle = heroGrad;
+                    ctx.fill();
+                    ctx.lineWidth = 3.5;
+                    ctx.strokeStyle = '#FBBF24';
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#FDE68A';
+                    ctx.font = '800 27px "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText('🎁 TU AMIGO SECRETO ES:', W / 2, 524);
+
+                    const nameGrad = ctx.createLinearGradient(200, 570, W - 200, 720);
+                    nameGrad.addColorStop(0, '#FFFFFF');
+                    nameGrad.addColorStop(0.5, '#FDE68A');
+                    nameGrad.addColorStop(1, '#FBBF24');
+                    ctx.fillStyle = nameGrad;
+                    ctx.font = '800 62px "Plus Jakarta Sans", sans-serif';
+                    this.wrapText(ctx, receiver.name, W / 2, 626, W - 260, 74, 2);
+
+                    // 7. Caja de Regalo Libre y Presupuesto Sugerido
+                    this.drawRoundedRect(ctx, 106, 825, W - 212, 210, 28);
+                    ctx.fillStyle = 'rgba(7, 23, 17, 0.88)';
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.32)';
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#FBBF24';
+                    ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText(`🎁 REGALO LIBRE • PRESUPUESTO SUGERIDO: ${settings.budget}`, W / 2, 886);
+
+                    ctx.fillStyle = '#F1F5F9';
+                    ctx.font = '500 26px "Inter", sans-serif';
+                    this.wrapText(
+                        ctx,
+                        'Tienes total libertad para elegir el regalo navideño con el que quieras sorprender a tu amigo secreto, respetando el presupuesto sugerido.',
+                        W / 2,
+                        942,
+                        W - 280,
+                        38,
+                        3
+                    );
+
+                    // 8. Presupuesto y Fecha
+                    const colW = (W - 236) / 2;
+                    this.drawRoundedRect(ctx, 106, 1068, colW, 115, 24);
+                    ctx.fillStyle = 'rgba(21, 128, 61, 0.22)';
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#A7F3D0';
+                    ctx.font = '600 22px "Inter", sans-serif';
+                    ctx.fillText('PRESUPUESTO', 106 + colW / 2, 1112);
+                    ctx.fillStyle = '#FBBF24';
+                    ctx.font = '800 34px "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText(settings.budget, 106 + colW / 2, 1158);
+
+                    const col2X = 106 + colW + 24;
+                    this.drawRoundedRect(ctx, col2X, 1068, colW, 115, 24);
+                    ctx.fillStyle = 'rgba(185, 28, 28, 0.25)';
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#FECACA';
+                    ctx.font = '600 22px "Inter", sans-serif';
+                    ctx.fillText('FECHA DE ENTREGA', col2X + colW / 2, 1112);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.font = '800 30px "Plus Jakarta Sans", sans-serif';
+                    ctx.fillText(settings.date, col2X + colW / 2, 1158);
+
+                    // 9. Mensaje de confidencialidad
+                    ctx.fillStyle = '#A7F3D0';
+                    ctx.font = '600 22px "Inter", sans-serif';
+                    ctx.fillText('🔒 Guarda esta postal en tu galería y mantén el secreto • ¡Feliz Navidad!', W / 2, 1244);
+
+                    // 10. Descarga JPG
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+                    const safeUserName = UI.normalizeText(giver.name).replace(/\s+/g, '_') || 'participante';
+                    const fileName = `amigo_secreto_${safeUserName}.jpg`;
+
+                    const link = document.createElement('a');
+                    link.download = fileName;
+                    link.href = dataUrl;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    UI.toast(`🎄 Postal JPG de ${giver.name} guardada.`, 'success');
+                } catch (err) {
+                    console.error('Error generando JPG:', err);
+                    UI.toast('No se pudo generar la imagen. Intenta nuevamente.', 'error');
+                }
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => App.init());
+    </script>
+</body>
+</html>
