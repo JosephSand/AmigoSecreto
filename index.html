@@ -1021,6 +1021,8 @@
             docRef: null,
             unsubscribe: null,
             isApplyingRemote: false,
+            isPushing: false,
+            lastPushedAt: 0,
             status: {
                 connected: false,
                 code: 'CONNECTING',
@@ -1076,21 +1078,36 @@
                             solution: '¡Todo listo! Los giros de ruleta y cambios de participantes se sincronizan al instante en la nube.'
                         }, false);
 
+                        // Evitar ecos locales pendientes mientras el teléfono sube cambios a Firestore
+                        if (snapshot.metadata && snapshot.metadata.hasPendingWrites) {
+                            return;
+                        }
+                        if (this.isPushing) {
+                            return;
+                        }
+
                         if (snapshot.exists) {
                             const remoteData = snapshot.data();
                             if (remoteData && remoteData.eventSettings && Array.isArray(remoteData.participants)) {
                                 const localState = DataService.getState();
                                 const remoteUpdated = Number(remoteData.updatedAt || 0);
-                                const localUpdated = Number(localState.updatedAt || 0);
+                                const localUpdated = Math.max(Number(localState.updatedAt || 0), this.lastPushedAt);
 
-                                // Si los datos locales son más recientes o la nube solo tiene el estado por defecto, conservar lo local y subirlo
+                                // Ignorar snapshots antiguos o iguales a lo que este dispositivo acaba de guardar
+                                if (remoteUpdated > 0 && remoteUpdated <= localUpdated) {
+                                    return;
+                                }
+
+                                // Si los datos locales tienen cambios más recientes que la nube, subirlos sin sobrescribir
                                 if (DataService.hasLocalUserData() && localUpdated > remoteUpdated) {
                                     this.pushState(localState);
                                     return;
                                 }
 
                                 this.isApplyingRemote = true;
-                                DataService.saveState(remoteData, false);
+                                try {
+                                    localStorage.setItem(DataService.STORAGE_KEY, JSON.stringify(remoteData));
+                                } catch (_) {}
                                 this.isApplyingRemote = false;
 
                                 if (App.currentMode === 'admin' && AdminController.isAuthenticated) {
@@ -1102,7 +1119,7 @@
                                 }
                             }
                         } else {
-                            // Si el documento aún no existe en Firestore, subir los datos actuales sin borrar lo guardado localmente
+                            // Si el documento aún no existe en Firestore, subir los datos actuales una sola vez
                             const localState = DataService.getState();
                             this.pushState(localState);
                         }
@@ -1133,8 +1150,11 @@
 
             async pushState(stateObj) {
                 if (!this.docRef || this.isApplyingRemote) return;
+                this.isPushing = true;
+                this.lastPushedAt = Number(stateObj.updatedAt || Date.now());
                 try {
                     const cleanPayload = JSON.parse(JSON.stringify(stateObj));
+                    cleanPayload.updatedAt = this.lastPushedAt;
                     await this.docRef.set(cleanPayload);
                 } catch (err) {
                     if (err && err.code === 'permission-denied') {
@@ -1148,6 +1168,8 @@
                     } else {
                         console.warn('No se pudo sincronizar con Firestore:', err.message || err);
                     }
+                } finally {
+                    this.isPushing = false;
                 }
             },
 
