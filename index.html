@@ -856,7 +856,7 @@
                     const raw = localStorage.getItem(this.STORAGE_KEY);
                     if (!raw) {
                         const initial = this.getDefaultState();
-                        this.saveState(initial);
+                        this.saveState(initial, false);
                         return initial;
                     }
                     const parsed = JSON.parse(raw);
@@ -872,8 +872,28 @@
                 }
             },
 
+            hasLocalUserData() {
+                try {
+                    const raw = localStorage.getItem(this.STORAGE_KEY);
+                    if (!raw) return false;
+                    const parsed = JSON.parse(raw);
+                    const def = this.getDefaultState();
+                    const isDefaultTitle = parsed?.eventSettings?.title === def.eventSettings.title;
+                    const isDefaultBudget = parsed?.eventSettings?.budget === def.eventSettings.budget;
+                    const isDefaultPin = parsed?.eventSettings?.adminPin === def.eventSettings.adminPin;
+                    const isDefaultParticipants =
+                        Array.isArray(parsed?.participants) &&
+                        parsed.participants.length === def.participants.length &&
+                        parsed.participants.every((p, idx) => p.id === def.participants[idx]?.id && !p.hasSpun);
+                    return !(isDefaultTitle && isDefaultBudget && isDefaultPin && isDefaultParticipants);
+                } catch (_) {
+                    return false;
+                }
+            },
+
             saveState(newState, syncToCloud = true) {
                 try {
+                    newState.updatedAt = Date.now();
                     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(newState));
                 } catch (e) {
                     console.error('Error guardando DataService:', e);
@@ -1059,6 +1079,16 @@
                         if (snapshot.exists) {
                             const remoteData = snapshot.data();
                             if (remoteData && remoteData.eventSettings && Array.isArray(remoteData.participants)) {
+                                const localState = DataService.getState();
+                                const remoteUpdated = Number(remoteData.updatedAt || 0);
+                                const localUpdated = Number(localState.updatedAt || 0);
+
+                                // Si los datos locales son más recientes o la nube solo tiene el estado por defecto, conservar lo local y subirlo
+                                if (DataService.hasLocalUserData() && localUpdated > remoteUpdated) {
+                                    this.pushState(localState);
+                                    return;
+                                }
+
                                 this.isApplyingRemote = true;
                                 DataService.saveState(remoteData, false);
                                 this.isApplyingRemote = false;
@@ -1072,7 +1102,7 @@
                                 }
                             }
                         } else {
-                            // Si el documento aún no existe en Firestore, subir el estado inicial
+                            // Si el documento aún no existe en Firestore, subir los datos actuales sin borrar lo guardado localmente
                             const localState = DataService.getState();
                             this.pushState(localState);
                         }
