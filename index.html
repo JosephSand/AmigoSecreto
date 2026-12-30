@@ -1530,6 +1530,30 @@
                 }
             },
 
+            initContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    this.ctx = new AudioCtx();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : 0.65, this.ctx.currentTime);
+                    this.masterGain.connect(this.ctx.destination);
+                }
+            },
+
+            startOnFirstInteraction() {
+                if (this.isMuted) return;
+                try {
+                    this.initContext();
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                    if (!this.isPlayingMusic) {
+                        this.startMusicLoop();
+                    }
+                } catch (_) {}
+            },
+
             startMusicLoop() {
                 if (this.isPlayingMusic) return;
                 this.isPlayingMusic = true;
