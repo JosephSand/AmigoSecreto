@@ -54,20 +54,38 @@
                 radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.15) 0px, transparent 55%);
             min-height: 100vh;
             color: #F8FAFC;
+            transition: background-color 0.5s ease, background-image 0.5s ease;
+        }
+        body.theme-newyear {
+            background-color: #09061a;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(109, 40, 217, 0.30) 0px, transparent 52%),
+                radial-gradient(at 100% 0%, rgba(251, 191, 36, 0.22) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(56, 189, 248, 0.16) 0px, transparent 55%);
         }
         .glass-panel {
             background: rgba(11, 34, 25, 0.88);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid rgba(251, 191, 36, 0.18);
+            transition: background-color 0.4s ease, border-color 0.4s ease;
+        }
+        body.theme-newyear .glass-panel {
+            background: rgba(18, 12, 42, 0.88);
+            border: 1px solid rgba(251, 191, 36, 0.26);
         }
         .roulette-shadow {
             box-shadow: 0 0 48px rgba(251, 191, 36, 0.28), 0 0 28px rgba(185, 28, 28, 0.28), inset 0 0 24px rgba(0, 0, 0, 0.65);
+        }
+        body.theme-newyear .roulette-shadow {
+            box-shadow: 0 0 48px rgba(251, 191, 36, 0.32), 0 0 32px rgba(139, 92, 246, 0.34), inset 0 0 24px rgba(0, 0, 0, 0.7);
         }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #071711; }
         ::-webkit-scrollbar-thumb { background: #1f4d3a; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #2d6a50; }
+        body.theme-newyear::-webkit-scrollbar-track { background: #09061a; }
+        body.theme-newyear::-webkit-scrollbar-thumb { background: #3b2a70; }
     </style>
 </head>
 <body class="antialiased selection:bg-red-600 selection:text-white flex flex-col relative overflow-x-hidden">
@@ -131,7 +149,7 @@
             <div id="event-info-banner" class="glass-panel rounded-2xl p-4 sm:p-5 border border-amber-400/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative overflow-hidden">
                 <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-amber-300 bg-red-900/65 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
+                        <span id="banner-theme-pill" class="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-amber-300 bg-red-900/65 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
                             <i data-lucide="snowflake" class="w-3.5 h-3.5"></i> Especial Navidad
                         </span>
                         <span id="banner-date" class="text-xs text-amber-200 font-semibold flex items-center gap-1 bg-emerald-950/85 px-2.5 py-0.5 rounded-full border border-emerald-700/40">
@@ -153,7 +171,7 @@
                     <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-600/30 to-amber-500/20 border border-amber-400/40 flex items-center justify-center mx-auto text-amber-300 mb-3 shadow-inner">
                         <i data-lucide="gift" class="w-7 h-7"></i>
                     </div>
-                    <h2 class="font-display text-2xl font-bold text-white">¡Feliz Navidad! Identifícate</h2>
+                    <h2 id="login-greeting-title" class="font-display text-2xl font-bold text-white">¡Feliz Navidad! Identifícate</h2>
                     <p class="text-sm text-emerald-100/75">
                         Ingresa tu <strong class="text-amber-300">Nombre y Apellido</strong> tal como te registró el organizador para entrar al sorteo navideño.
                     </p>
@@ -223,10 +241,10 @@
                 <!-- ESTADO A: RULETA NAVIDEÑA (SOLO SI AÚN NO HA GIRADO) -->
                 <div id="wheel-stage" class="glass-panel rounded-3xl p-6 sm:p-10 text-center border border-amber-400/25 relative overflow-hidden">
                     <div class="max-w-lg mx-auto space-y-2 mb-6">
-                        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-300 bg-red-900/55 border border-amber-400/30 px-3 py-1 rounded-full">
+                        <span id="wheel-event-badge" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-300 bg-red-900/55 border border-amber-400/30 px-3 py-1 rounded-full">
                             🎄 Sorteo del 24 de Diciembre 🎄
                         </span>
-                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white pt-1">
+                        <h2 id="wheel-heading" class="font-display text-2xl sm:text-3xl font-extrabold text-white pt-1">
                             ¡Gira la Ruleta Navideña!
                         </h2>
                         <p class="text-sm sm:text-base text-emerald-100/80">
@@ -275,7 +293,7 @@
                             <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400"></i> Sorteo completado y bloqueado
                         </div>
 
-                        <p class="text-emerald-100/85 text-sm sm:text-base">🎄 Tu Amigo Secreto para el 24 de Diciembre es:</p>
+                        <p id="result-subtitle" class="text-emerald-100/85 text-sm sm:text-base">🎄 Tu Amigo Secreto para el 24 de Diciembre es:</p>
 
                         <!-- Nombre Revelado -->
                         <div class="my-5 p-6 rounded-2xl bg-gradient-to-br from-[#071711] via-emerald-950/85 to-red-950/55 border border-amber-400/45 animate-float shadow-inner">
@@ -334,7 +352,7 @@
                             </p>
                         </div>
 
-                        <p class="mt-4 text-xs text-emerald-300/65 flex items-center justify-center gap-1.5">
+                        <p id="result-footer-msg" class="mt-4 text-xs text-emerald-300/65 flex items-center justify-center gap-1.5">
                             <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
                             ¡Jo, jo, jo! Mantén el secreto hasta Nochebuena.
                         </p>
@@ -452,6 +470,14 @@
                                 <span>Configuración del Evento</span>
                             </h3>
                             <form onsubmit="AdminController.saveSettings(event)" class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs text-emerald-200/80 mb-1">Estilo / Tema del Evento</label>
+                                    <select id="cfg-theme" onchange="AdminController.previewThemeChange(this.value)"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#071711] border border-emerald-700/60 text-sm text-amber-200 font-medium focus:border-amber-400 focus:outline-none cursor-pointer">
+                                        <option value="christmas">🎄 24 de Diciembre — Navidad</option>
+                                        <option value="newyear">🎆 31 de Diciembre — Año Nuevo</option>
+                                    </select>
+                                </div>
                                 <div>
                                     <label class="block text-xs text-emerald-200/80 mb-1">Título del Evento</label>
                                     <input type="text" id="cfg-title" required
@@ -786,11 +812,12 @@
             loop() {
                 if (!this.ctx) return;
                 this.ctx.clearRect(0, 0, this.width, this.height);
+                const isNewYear = document.body.classList.contains('theme-newyear');
 
                 for (let i = 0; i < this.flakes.length; i++) {
                     const f = this.flakes[i];
                     f.phase += 0.015;
-                    f.y += f.speedY;
+                    f.y += isNewYear ? f.speedY * 1.15 : f.speedY;
                     f.x += f.drift + Math.sin(f.phase) * 0.35;
 
                     if (f.y > this.height + 10) {
@@ -802,8 +829,17 @@
                     }
 
                     this.ctx.beginPath();
-                    this.ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    this.ctx.fillStyle = `rgba(248, 250, 252, ${f.alpha})`;
+                    this.ctx.arc(f.x, f.y, isNewYear ? f.r * 1.1 : f.r, 0, Math.PI * 2);
+                    if (isNewYear) {
+                        const colors = [
+                            `rgba(251, 191, 36, ${f.alpha + 0.1})`,
+                            `rgba(196, 181, 253, ${f.alpha})`,
+                            `rgba(248, 250, 252, ${f.alpha})`
+                        ];
+                        this.ctx.fillStyle = colors[i % colors.length];
+                    } else {
+                        this.ctx.fillStyle = `rgba(248, 250, 252, ${f.alpha})`;
+                    }
                     this.ctx.fill();
                 }
 
@@ -837,6 +873,7 @@
                 return {
                     collectionPath: 'events/navidad_24_dic',
                     eventSettings: {
+                        theme: 'christmas',
                         title: 'Intercambio Navideño 24 de Diciembre',
                         date: '24 de Diciembre',
                         budget: 'Cargando...',
@@ -1380,6 +1417,7 @@
             masterGain: null,
             isMuted: false,
             isPlayingMusic: false,
+            currentTheme: 'christmas',
             songIndex: 0,
             stepIndex: 0,
             timerId: null,
@@ -1388,12 +1426,46 @@
             N: {
                 C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
                 C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
-                C6: 1046.50,
+                C6: 1046.50, D6: 1174.66, E6: 1318.51, F6: 1396.91,
                 C3: 130.81, F3: 174.61, G3: 196.00, A3: 220.00, E3: 164.81, D3: 146.83
             },
 
             getSongs() {
                 const N = this.N;
+                if (this.currentTheme === 'newyear') {
+                    return [
+                        // 1. Auld Lang Syne (Clásico de Año Nuevo)
+                        {
+                            tempo: 0.30,
+                            notes: [
+                                [N.C5, 1, N.C3],
+                                [N.F5, 1.5, N.F3], [N.E5, 0.5], [N.F5, 1, N.C3], [N.A5, 1],
+                                [N.G5, 1.5, N.C3], [N.F5, 0.5], [N.G5, 1, N.G3], [N.A5, 0.5], [N.G5, 0.5],
+                                [N.F5, 1.5, N.F3], [N.F5, 0.5], [N.A5, 1, N.A3], [N.C6, 1],
+                                [N.D6, 3, N.D3], [N.D6, 1],
+                                [N.C6, 1.5, N.F3], [N.A5, 0.5], [N.A5, 1, N.C3], [N.F5, 1],
+                                [N.G5, 1.5, N.C3], [N.F5, 0.5], [N.G5, 1, N.G3], [N.A5, 0.5], [N.G5, 0.5],
+                                [N.F5, 1.5, N.F3], [N.D5, 0.5], [N.D5, 1, N.D3], [N.C5, 1],
+                                [N.F5, 3, N.F3]
+                            ]
+                        },
+                        // 2. Brindis / Vals de Medianoche (Alegre y brillante)
+                        {
+                            tempo: 0.25,
+                            notes: [
+                                [N.C5, 1, N.C3], [N.E5, 1, N.G3], [N.G5, 1, N.C3],
+                                [N.C6, 2, N.C3], [N.B5, 1, N.G3],
+                                [N.A5, 1, N.F3], [N.C6, 1, N.A3], [N.G5, 1, N.C3],
+                                [N.F5, 2, N.F3], [N.E5, 1, N.C3],
+                                [N.D5, 1, N.G3], [N.F5, 1, N.D3], [N.A5, 1, N.F3],
+                                [N.G5, 2, N.C3], [N.E5, 1, N.G3],
+                                [N.D5, 1, N.G3], [N.G5, 1, N.G3], [N.B5, 1, N.G3],
+                                [N.C6, 3, N.C3]
+                            ]
+                        }
+                    ];
+                }
+
                 return [
                     // 1. Jingle Bells (Clásico de luces navideñas)
                     {
@@ -1423,8 +1495,8 @@
                             [N.C6, 2, N.C3], [N.C6, 1], [N.G5, 3, N.E4],
                             [N.A5, 2, N.F3], [N.A5, 1], [N.C6, 1.5, N.A4], [N.B5, 0.5], [N.A5, 1],
                             [N.G5, 1.5, N.C3], [N.A5, 0.5], [N.G5, 1], [N.E5, 3, N.G3],
-                            [N.D6, 2, N.G3], [N.D6, 1], [N.F6 || 1396.91, 1.5, N.B4], [N.D6, 0.5], [N.B5, 1],
-                            [N.C6, 3, N.C3], [N.E6 || 1318.51, 3, N.G4],
+                            [N.D6, 2, N.G3], [N.D6, 1], [N.F6, 1.5, N.B4], [N.D6, 0.5], [N.B5, 1],
+                            [N.C6, 3, N.C3], [N.E6, 3, N.G4],
                             [N.C6, 1.5, N.C3], [N.G5, 0.5], [N.E5, 1], [N.G5, 1.5, N.G3], [N.F5, 0.5], [N.D5, 1],
                             [N.C5, 4, N.C3]
                         ]
@@ -1446,26 +1518,14 @@
                 ];
             },
 
-            initContext() {
-                if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
-                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-                    this.masterGain = this.ctx.createGain();
-                    this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : 0.65, this.ctx.currentTime);
-                    this.masterGain.connect(this.ctx.destination);
-                }
-            },
-
-            startOnFirstInteraction() {
-                if (this.isPlayingMusic || this.isMuted) return;
-                this.initContext();
-                if (!this.ctx) return;
-                if (this.ctx.state === 'suspended') {
-                    this.ctx.resume().then(() => {
-                        if (!this.isPlayingMusic && !this.isMuted) {
-                            this.startMusicLoop();
-                        }
-                    }).catch(() => {});
-                } else {
+            setTheme(theme) {
+                const nextTheme = theme === 'newyear' ? 'newyear' : 'christmas';
+                if (this.currentTheme === nextTheme) return;
+                this.currentTheme = nextTheme;
+                this.songIndex = 0;
+                this.stepIndex = 0;
+                if (this.isPlayingMusic && !this.isMuted) {
+                    this.stopMusicLoop();
                     this.startMusicLoop();
                 }
             },
@@ -1730,6 +1790,17 @@
                 { bg: '#92400e', text: '#FEF3C7' }  // Dorado oscuro
             ],
 
+            getActivePalette() {
+                const isNewYear = document.body.classList.contains('theme-newyear');
+                return isNewYear
+                    ? [
+                        { bg: '#4c1d95', text: '#FEF3C7' }, // Violeta medianoche
+                        { bg: '#1e1b4b', text: '#FFFFFF' }, // Azul noche profundo
+                        { bg: '#b45309', text: '#FEF3C7' }  // Dorado champagne
+                    ]
+                    : this.palette;
+            },
+
             init(participants) {
                 this.canvas = document.getElementById('roulette-canvas');
                 if (!this.canvas) return;
@@ -1762,12 +1833,13 @@
                 const radius = size / 2 - 6;
                 const count = this.segments.length;
                 const arc = (2 * Math.PI) / count;
+                const activePalette = this.getActivePalette();
 
                 ctx.clearRect(0, 0, size, size);
 
                 for (let i = 0; i < count; i++) {
                     const angle = this.currentAngle + i * arc;
-                    const theme = this.palette[i % this.palette.length];
+                    const theme = activePalette[i % activePalette.length];
 
                     ctx.beginPath();
                     ctx.moveTo(cx, cy);
@@ -1970,12 +2042,14 @@
             renderUserView() {
                 const state = DataService.getState();
                 const lockedUserId = DataService.getLockedParticipantId();
+                const theme = (state.eventSettings && state.eventSettings.theme === 'newyear') ? 'newyear' : 'christmas';
+                App.applyTheme(theme, state.eventSettings.date);
 
                 document.getElementById('banner-title').textContent = state.eventSettings.title;
                 document.getElementById('banner-date').innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-400"></i> ${state.eventSettings.date}`;
                 document.getElementById('banner-rules').textContent = state.eventSettings.rules;
                 document.getElementById('banner-budget').textContent = state.eventSettings.budget;
-                document.getElementById('header-event-badge').textContent = `🎄 ${state.eventSettings.date}`;
+                document.getElementById('header-event-badge').textContent = `${theme === 'newyear' ? '🎆' : '🎄'} ${state.eventSettings.date}`;
 
                 const loginBox = document.getElementById('user-login-box');
                 const sessionBox = document.getElementById('user-session-box');
@@ -2064,15 +2138,48 @@
             saveSettings(e) {
                 e.preventDefault();
                 const state = DataService.getState();
+                const selectedTheme = document.getElementById('cfg-theme').value === 'newyear' ? 'newyear' : 'christmas';
+                state.eventSettings.theme = selectedTheme;
                 state.eventSettings.title = document.getElementById('cfg-title').value.trim();
                 state.eventSettings.budget = document.getElementById('cfg-budget').value.trim();
                 state.eventSettings.date = document.getElementById('cfg-date').value.trim();
                 state.eventSettings.rules = document.getElementById('cfg-rules').value.trim();
                 state.eventSettings.adminPin = document.getElementById('cfg-pin').value.trim();
 
+                App.applyTheme(selectedTheme, state.eventSettings.date);
                 DataService.saveState(state);
-                UI.toast('Configuración del evento guardada correctamente', 'success');
+                UI.toast(`Estilo actualizado a ${selectedTheme === 'newyear' ? '🎆 Año Nuevo (31 Dic)' : '🎄 Navidad (24 Dic)'}`, 'success');
                 this.renderAdminView();
+            },
+
+            previewThemeChange(themeValue) {
+                const isNewYear = themeValue === 'newyear';
+                const titleInput = document.getElementById('cfg-title');
+                const dateInput = document.getElementById('cfg-date');
+                const rulesInput = document.getElementById('cfg-rules');
+
+                if (isNewYear) {
+                    if (titleInput && titleInput.value.includes('Navideño')) {
+                        titleInput.value = 'Intercambio de Año Nuevo 31 de Diciembre';
+                    }
+                    if (dateInput && dateInput.value.includes('24')) {
+                        dateInput.value = '31 de Diciembre';
+                    }
+                    if (rulesInput && rulesInput.value.includes('Nochebuena')) {
+                        rulesInput.value = '¡El regalo es libre respetando el presupuesto sugerido! Celebremos la llegada del Año Nuevo manteniendo el secreto hasta el 31 de diciembre.';
+                    }
+                } else {
+                    if (titleInput && titleInput.value.includes('Año Nuevo')) {
+                        titleInput.value = 'Intercambio Navideño 24 de Diciembre';
+                    }
+                    if (dateInput && dateInput.value.includes('31')) {
+                        dateInput.value = '24 de Diciembre';
+                    }
+                    if (rulesInput && rulesInput.value.includes('Año Nuevo')) {
+                        rulesInput.value = '¡El regalo es libre respetando el presupuesto sugerido y debe venir envuelto con espíritu navideño! Mantén el secreto hasta Nochebuena.';
+                    }
+                }
+                App.applyTheme(themeValue, dateInput ? dateInput.value : undefined);
             },
 
             addParticipant(e) {
@@ -2267,11 +2374,15 @@
                 const state = DataService.getState();
 
                 // Asegurar que el presupuesto y datos del evento provengan de la base de datos
+                const dbTheme = (state.eventSettings && state.eventSettings.theme === 'newyear') ? 'newyear' : 'christmas';
                 const dbBudget = (state.eventSettings && state.eventSettings.budget) ? state.eventSettings.budget : '$25.00';
                 const dbTitle = (state.eventSettings && state.eventSettings.title) ? state.eventSettings.title : 'Intercambio Navideño 24 de Diciembre';
                 const dbDate = (state.eventSettings && state.eventSettings.date) ? state.eventSettings.date : '24 de Diciembre';
                 const dbRules = (state.eventSettings && state.eventSettings.rules) ? state.eventSettings.rules : '';
 
+                App.applyTheme(dbTheme, dbDate);
+                const themeSelect = document.getElementById('cfg-theme');
+                if (themeSelect) themeSelect.value = dbTheme;
                 document.getElementById('cfg-title').value = dbTitle;
                 document.getElementById('cfg-budget').value = dbBudget === 'Cargando...' ? '$25.00' : dbBudget;
                 document.getElementById('cfg-date').value = dbDate;
@@ -2395,6 +2506,82 @@
          */
         const App = {
             currentMode: 'user',
+
+            applyTheme(theme = 'christmas', customDate = null) {
+                const isNewYear = theme === 'newyear';
+                document.body.classList.toggle('theme-newyear', isNewYear);
+
+                if (typeof ChristmasAudio !== 'undefined') {
+                    ChristmasAudio.setTheme(theme);
+                }
+
+                const dateLabel = customDate || (isNewYear ? '31 de Diciembre' : '24 de Diciembre');
+                document.title = isNewYear
+                    ? `Amigo Secreto Año Nuevo 🎆 | ${dateLabel}`
+                    : `Amigo Secreto Navideño 🎄 | ${dateLabel}`;
+
+                const headerBadge = document.getElementById('header-event-badge');
+                if (headerBadge) {
+                    headerBadge.textContent = `${isNewYear ? '🎆' : '🎄'} ${dateLabel}`;
+                    headerBadge.className = isNewYear
+                        ? 'hidden md:inline-block shrink-0 text-xs px-2.5 py-0.5 rounded-full bg-violet-950/90 text-amber-300 border border-amber-400/35 font-medium truncate max-w-[170px]'
+                        : 'hidden md:inline-block shrink-0 text-xs px-2.5 py-0.5 rounded-full bg-red-950/85 text-amber-300 border border-amber-400/30 font-medium truncate max-w-[170px]';
+                }
+
+                const bannerPill = document.getElementById('banner-theme-pill');
+                if (bannerPill) {
+                    bannerPill.innerHTML = isNewYear
+                        ? `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Especial Año Nuevo`
+                        : `<i data-lucide="snowflake" class="w-3.5 h-3.5"></i> Especial Navidad`;
+                    bannerPill.className = isNewYear
+                        ? 'inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-amber-300 bg-violet-900/70 border border-amber-400/35 px-2.5 py-0.5 rounded-full'
+                        : 'inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-amber-300 bg-red-900/65 border border-amber-400/30 px-2.5 py-0.5 rounded-full';
+                }
+
+                const loginGreeting = document.getElementById('login-greeting-title');
+                if (loginGreeting) {
+                    loginGreeting.textContent = isNewYear
+                        ? '¡Feliz Año Nuevo! Identifícate'
+                        : '¡Feliz Navidad! Identifícate';
+                }
+
+                const wheelBadge = document.getElementById('wheel-event-badge');
+                if (wheelBadge) {
+                    wheelBadge.textContent = isNewYear
+                        ? `🎆 Sorteo del ${dateLabel} 🎆`
+                        : `🎄 Sorteo del ${dateLabel} 🎄`;
+                }
+
+                const wheelHeading = document.getElementById('wheel-heading');
+                if (wheelHeading) {
+                    wheelHeading.textContent = isNewYear
+                        ? '¡Gira la Ruleta de Año Nuevo!'
+                        : '¡Gira la Ruleta Navideña!';
+                }
+
+                const resultSubtitle = document.getElementById('result-subtitle');
+                if (resultSubtitle) {
+                    resultSubtitle.textContent = isNewYear
+                        ? `🎆 Tu Amigo Secreto para el ${dateLabel} es:`
+                        : `🎄 Tu Amigo Secreto para el ${dateLabel} es:`;
+                }
+
+                const resultFooter = document.getElementById('result-footer-msg');
+                if (resultFooter) {
+                    resultFooter.innerHTML = isNewYear
+                        ? `<i data-lucide="eye-off" class="w-3.5 h-3.5"></i> ¡Feliz Año Nuevo! Mantén el secreto hasta el 31 de diciembre.`
+                        : `<i data-lucide="eye-off" class="w-3.5 h-3.5"></i> ¡Jo, jo, jo! Mantén el secreto hasta Nochebuena.`;
+                }
+
+                if (typeof RouletteController !== 'undefined' && RouletteController.canvas && RouletteController.segments.length > 0) {
+                    const size = RouletteController.canvas.parentElement?.clientWidth || 340;
+                    RouletteController.draw(size);
+                }
+
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
+            },
 
             init() {
                 SnowFX.init();
@@ -2554,23 +2741,28 @@
 
                     const canvas = document.getElementById('secret-card-canvas');
                     const ctx = canvas.getContext('2d');
-                    const W = 1080;
-                    const H = 1350;
-                    canvas.width = W;
-                    canvas.height = H;
+                    const W = canvas.width;
+                    const H = canvas.height;
+                    const isNewYear = settings && settings.theme === 'newyear';
 
-                    // 1. Fondo verde pino navideño profundo
+                    // 1. Fondo profundo según tema (Navidad vs. Año Nuevo)
                     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-                    bgGrad.addColorStop(0, '#071711');
-                    bgGrad.addColorStop(0.5, '#0b2219');
-                    bgGrad.addColorStop(1, '#071711');
+                    if (isNewYear) {
+                        bgGrad.addColorStop(0, '#09061a');
+                        bgGrad.addColorStop(0.5, '#120c2a');
+                        bgGrad.addColorStop(1, '#09061a');
+                    } else {
+                        bgGrad.addColorStop(0, '#071711');
+                        bgGrad.addColorStop(0.5, '#0b2219');
+                        bgGrad.addColorStop(1, '#071711');
+                    }
                     ctx.fillStyle = bgGrad;
                     ctx.fillRect(0, 0, W, H);
 
-                    // Resplandores navideños
+                    // Resplandores festivos
                     const glowTop = ctx.createRadialGradient(W * 0.18, H * 0.14, 20, W * 0.18, H * 0.14, 520);
-                    glowTop.addColorStop(0, 'rgba(185, 28, 28, 0.35)');
-                    glowTop.addColorStop(1, 'rgba(185, 28, 28, 0)');
+                    glowTop.addColorStop(0, isNewYear ? 'rgba(139, 92, 246, 0.38)' : 'rgba(185, 28, 28, 0.35)');
+                    glowTop.addColorStop(1, 'rgba(0, 0, 0, 0)');
                     ctx.fillStyle = glowTop;
                     ctx.fillRect(0, 0, W, H);
 
@@ -2629,7 +2821,7 @@
 
                     ctx.fillStyle = '#FEF3C7';
                     ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
-                    ctx.fillText('🎄 24 DE DICIEMBRE • NAVIDAD 🎄', W / 2, 138);
+                    ctx.fillText(isNewYear ? '🎆 31 DE DICIEMBRE • AÑO NUEVO 🎆' : '🎄 24 DE DICIEMBRE • NAVIDAD 🎄', W / 2, 138);
 
                     // Título del evento
                     ctx.fillStyle = '#FFFFFF';
@@ -2731,62 +2923,48 @@
                     ctx.fillText(settings.date, col2X + colW / 2, 1158);
 
                     // 9. Mensaje de confidencialidad
-                    ctx.fillStyle = '#A7F3D0';
+                    ctx.fillStyle = isNewYear ? '#DDD6FE' : '#A7F3D0';
                     ctx.font = '600 22px "Inter", sans-serif';
-                    ctx.fillText('🔒 Guarda esta postal en tu galería y mantén el secreto • ¡Feliz Navidad!', W / 2, 1244);
+                    ctx.fillText(
+                        isNewYear
+                            ? '🔒 Guarda esta postal en tu galería y mantén el secreto • ¡Feliz Año Nuevo!'
+                            : '🔒 Guarda esta postal en tu galería y mantén el secreto • ¡Feliz Navidad!',
+                        W / 2,
+                        1244
+                    );
 
-                    // 10. Guardado directo hacia la Galería de Fotos (iPhone / Samsung / Android / PC)
-                    const safeUserName = UI.normalizeText(giver.name).replace(/\s+/g, '_') || 'participante';
-                    const fileName = `amigo_secreto_${safeUserName}.jpg`;
-
+                    const fileName = `amigo_secreto_${UI.normalizeText(giver.name).replace(/\s+/g, '_')}.jpg`;
                     canvas.toBlob(async (blob) => {
                         if (!blob) {
-                            UI.toast('No se pudo generar la imagen. Intenta nuevamente.', 'error');
+                            UI.toast('No se pudo generar la imagen JPG.', 'error');
                             return;
                         }
 
-                        const file = new File([blob], fileName, {
-                            type: 'image/jpeg',
-                            lastModified: Date.now()
-                        });
-
-                        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-
-                        // En iPhone y Samsung/Android, navigator.share con archivos permite
-                        // pulsar "Guardar imagen" / "Guardar en Fotos" directo a la Galería.
-                        if (isMobile && navigator.canShare && navigator.canShare({ files: [file] })) {
-                            try {
+                        // En móviles (iOS/Android), usar Web Share API para guardar directo en Fotos/Galería
+                        try {
+                            const file = new File([blob], fileName, { type: 'image/jpeg' });
+                            if (navigator.canShare && navigator.canShare({ files: [file] })) {
                                 await navigator.share({
                                     files: [file],
-                                    title: 'Mi Amigo Secreto Navideño 🎄',
-                                    text: `Postal de Amigo Secreto - ${giver.name}`
+                                    title: isNewYear ? 'Amigo Secreto Año Nuevo' : 'Amigo Secreto Navideño'
                                 });
-                                UI.toast('🎄 Selecciona "Guardar imagen" para enviarla directo a tu galería.', 'success');
+                                UI.toast('Postal lista para guardar en tu galería 📸', 'success');
                                 return;
-                            } catch (shareErr) {
-                                // Si el usuario cancela el menú compartir, no mostrar error
-                                if (shareErr && shareErr.name === 'AbortError') {
-                                    return;
-                                }
                             }
+                        } catch (shareErr) {
+                            if (shareErr && shareErr.name === 'AbortError') return;
                         }
 
-                        // Respaldo estándar en PC o navegadores sin Web Share API de archivos
-                        const blobUrl = URL.createObjectURL(blob);
-                        const link = document.createElement('a');
-                        link.download = fileName;
-                        link.href = blobUrl;
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                        setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
-
-                        UI.toast(
-                            isMobile
-                                ? `🎄 Postal lista. Si no aparece en Fotos, ábrela y elige "Guardar en Fotos".`
-                                : `🎄 Postal JPG de ${giver.name} guardada.`,
-                            'success'
-                        );
+                        // Respaldo para computadora o navegadores sin soporte de archivos en Share API
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = fileName;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(() => URL.revokeObjectURL(url), 1500);
+                        UI.toast('Postal JPG descargada correctamente 🎉', 'success');
                     }, 'image/jpeg', 0.95);
                 } catch (err) {
                     console.error('Error generando JPG:', err);
