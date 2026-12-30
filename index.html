@@ -523,6 +523,10 @@
                                         <span>Participantes (<span id="admin-part-count">0</span>)</span>
                                     </h3>
                                     <p id="admin-progress-text" class="text-xs text-emerald-200/75 mt-0.5">0 de 0 han girado su ruleta</p>
+                                    <p id="admin-reset-countdown" class="text-[11px] text-amber-300/80 mt-0.5 flex items-center gap-1">
+                                        <i data-lucide="calendar-clock" class="w-3 h-3"></i>
+                                        <span>Reinicio automático: cada 30 días</span>
+                                    </p>
                                 </div>
 
                                 <div class="flex flex-wrap items-center gap-2">
@@ -818,12 +822,18 @@
         const DataService = {
             STORAGE_KEY: 'amigo_secreto_navideno_firestore_ready_v1',
             DEVICE_LOCK_KEY: 'lockedParticipantId',
+            AUTO_RESET_DAYS: 30,
+
+            getThirtyDaysFromNow(baseTimestamp = Date.now()) {
+                return baseTimestamp + (this.AUTO_RESET_DAYS * 24 * 60 * 60 * 1000);
+            },
 
             getSampleParticipants() {
                 return [];
             },
 
             getDefaultState() {
+                const now = Date.now();
                 return {
                     collectionPath: 'events/navidad_24_dic',
                     eventSettings: {
@@ -834,7 +844,8 @@
                         adminPin: '1996'
                     },
                     participants: [],
-                    updatedAt: 0
+                    updatedAt: 0,
+                    drawResetAt: this.getThirtyDaysFromNow(now)
                 };
             },
 
@@ -904,8 +915,37 @@
                 giver.hasSpun = true;
                 giver.assignedToId = chosenId;
                 giver.spunAt = new Date().toISOString();
+                if (!state.drawResetAt) {
+                    state.drawResetAt = this.getThirtyDaysFromNow();
+                }
                 this.saveState(state);
                 return giver;
+            },
+
+            checkAutoReset(state) {
+                if (!state || !Array.isArray(state.participants)) return false;
+                const now = Date.now();
+
+                // Si aún no tiene fecha de expiración guardada, la fijamos a 30 días desde hoy
+                if (!state.drawResetAt || typeof state.drawResetAt !== 'number') {
+                    state.drawResetAt = this.getThirtyDaysFromNow(now);
+                    return false;
+                }
+
+                // Solo reinicia si YA transcurrieron los 30 días completos
+                if (now >= state.drawResetAt) {
+                    const hadAssignments = state.participants.some(p => p.hasSpun || p.assignedToId);
+                    state.participants.forEach(p => {
+                        p.hasSpun = false;
+                        p.assignedToId = null;
+                        p.spunAt = null;
+                    });
+                    state.drawResetAt = this.getThirtyDaysFromNow(now);
+                    this.setLockedParticipantId(null);
+                    this.saveState(state);
+                    return hadAssignments;
+                }
+                return false;
             },
 
             resetDraw() {
@@ -915,6 +955,7 @@
                     p.assignedToId = null;
                     p.spunAt = null;
                 });
+                state.drawResetAt = this.getThirtyDaysFromNow();
                 this.saveState(state);
             },
 
@@ -1087,6 +1128,21 @@
                                 remoteData.participants.forEach(p => {
                                     p.hasSpun = Boolean(p.hasSpun || p.assignedToId);
                                 });
+
+                                // Verificar si ya se cumplieron los 30 días desde el inicio del sorteo
+                                if (!remoteData.drawResetAt) {
+                                    remoteData.drawResetAt = DataService.getThirtyDaysFromNow();
+                                } else if (Date.now() >= remoteData.drawResetAt) {
+                                    remoteData.participants.forEach(p => {
+                                        p.hasSpun = false;
+                                        p.assignedToId = null;
+                                        p.spunAt = null;
+                                    });
+                                    remoteData.drawResetAt = DataService.getThirtyDaysFromNow();
+                                    remoteData.updatedAt = Date.now();
+                                    DataService.setLockedParticipantId(null);
+                                    this.pushState(remoteData);
+                                }
 
                                 this.isApplyingRemote = true;
                                 try {
@@ -2229,6 +2285,14 @@
                 document.getElementById('admin-part-count').textContent = total;
                 document.getElementById('admin-progress-text').textContent = `${completed} de ${total} participantes han girado su ruleta (${pct}%)`;
                 document.getElementById('admin-progress-bar').style.width = `${pct}%`;
+
+                const resetEl = document.getElementById('admin-reset-countdown');
+                if (resetEl) {
+                    const resetAt = state.drawResetAt || DataService.getThirtyDaysFromNow();
+                    const daysLeft = Math.max(0, Math.ceil((resetAt - Date.now()) / (24 * 60 * 60 * 1000)));
+                    const dateLabel = new Date(resetAt).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+                    resetEl.innerHTML = `<i data-lucide="calendar-clock" class="w-3 h-3"></i><span>Reinicio automático en <strong>${daysLeft} días</strong> (${dateLabel})</span>`;
+                }
 
                 const toggleBtn = document.getElementById('toggle-secrets-btn');
                 toggleBtn.innerHTML = this.revealAllSecrets
